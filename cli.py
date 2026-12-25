@@ -18,11 +18,24 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 BLENDER = os.path.expanduser('~/workspace/tools/blender/blender-softwaregl')
 RES = {'preview': (360, 640), 'fast': (320, 568), 'draft': (360, 640), 'balanced': (450, 800), 'movie': (540, 960), 'ultra': (720, 1280)}  # v5 clearer defaults
-GRADES = {'polished': 'eq=contrast=1.08:saturation=1.16:brightness=0.012,curves=all=0/0 0.25/0.23 0.75/0.78 1/1',
-          'movie': 'eq=contrast=1.07:saturation=1.14:brightness=0.01',
-          'warm': 'eq=contrast=1.05:saturation=1.10,colorbalance=rs=0.06:bs=-0.06',
-          'vivid': 'eq=contrast=1.09:saturation=1.28',
-          'none': ''}
+# v7 cinematic color grading: teal shadows / orange highlights (blockbuster
+# teal-orange), warm golden-hour, plus the v5/v6 polished/movie/vivid looks.
+GRADES = {
+ 'cinematic': ("curves=all='0/0.015 0.25/0.21 0.5/0.5 0.75/0.81 1/0.99',"
+               "colorbalance=rs=-0.14:gs=0.05:bs=0.16:rm=0.03:gm=0.0:bm=-0.03:rh=0.16:gh=0.04:bh=-0.16,"
+               "eq=contrast=1.10:saturation=1.18:brightness=0.005,vignette=PI/5"),
+ 'teal_orange': ("curves=all='0/0.02 0.3/0.26 0.7/0.76 1/1',"
+                 "colorbalance=rs=-0.20:gs=0.07:bs=0.22:rm=-0.02:gm=0.02:bm=0.02:rh=0.22:gh=0.05:bh=-0.22,"
+                 "eq=contrast=1.13:saturation=1.24,vignette=PI/4.5"),
+ 'golden': ("curves=all='0/0.02 0.25/0.24 0.75/0.80 1/1',"
+            "colorbalance=rs=0.10:gs=0.02:bs=-0.10:rm=0.08:gm=0.01:bm=-0.06:rh=0.14:gh=0.05:bh=-0.14,"
+            "eq=contrast=1.06:saturation=1.20:brightness=0.015,vignette=PI/5.5"),
+ 'polished': 'eq=contrast=1.08:saturation=1.16:brightness=0.012,curves=all=0/0 0.25/0.23 0.75/0.78 1/1',
+ 'movie': 'eq=contrast=1.07:saturation=1.14:brightness=0.01',
+ 'warm': ("eq=contrast=1.05:saturation=1.14,"
+          "colorbalance=rs=0.08:gs=0.01:bs=-0.08:rm=0.05:bm=-0.04:rh=0.10:gh=0.03:bh=-0.10"),
+ 'vivid': 'eq=contrast=1.09:saturation=1.28',
+ 'none': ''}
 
 def cmd_qa(a):
     from engine import qa as QA
@@ -123,7 +136,8 @@ def main():
     r.add_argument('--interp', choices=['none','blend','mci'], default='none', help='frame interpolation; none=native frames only (recommended)'); r.add_argument('--upscale', default='1080x1920')
     r.add_argument('--lighting', default='auto',
                    choices=['auto', 'kitchen', 'street', 'sunset', 'night', 'studio'])
-    r.add_argument('--grade', choices=list(GRADES), default='polished')
+    r.add_argument('--grade', choices=list(GRADES), default='cinematic',
+                   help='v7 color grade (default cinematic teal-orange)')
     r.add_argument('--sharpen', type=float, default=0.6)
     r.add_argument('--crf', type=int, default=14)
     r.add_argument('--no-denoise', action='store_true')

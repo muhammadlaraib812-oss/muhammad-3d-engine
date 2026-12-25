@@ -79,7 +79,8 @@ def palette():
       house=mat('house', (1, .85, .65), .8, bump=.15, detail_scale=6),
       red=mat('red', (.88, .22, .18), .4, coat=.5, bump=.07),
       sky=mat('sky', (.55, .82, 1), .3, emit=.55, bump=.02),
-      pink=mat('pink', (1, .65, .75), .5, subsurface=.2, bump=.08))
+      pink=mat('pink', (1, .65, .75), .5, subsurface=.2, bump=.08),
+      steam=mat('steam', (1, 1, 1), .9, alpha=.32, emit=.25, bump=0))  # v7 kettle steam
 
 # world(color,strength), key sun(energy,rot,angle,color), area fill(energy,loc,size,color), rim(energy,loc,color)
 PRESETS = {

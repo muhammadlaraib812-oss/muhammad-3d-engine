@@ -1,0 +1,1320 @@
+{
+ "title": "v5 polished clear picture (same movements as v4)",
+ "scene": "kitchen",
+ "duration": 10,
+ "fps": 5,
+ "total_frames": 50,
+ "characters": [
+  "milo",
+  "shadow"
+ ],
+ "steps": [
+  {
+   "index": 0,
+   "character": "milo",
+   "action": "eat",
+   "start": 0,
+   "duration": 1.6,
+   "frames": [
+    1,
+    8
+   ],
+   "keyframe_step": 2,
+   "sampled_frames": 4,
+   "keyframe_inserts": 120,
+   "channel_keys": 360,
+   "joint_inserts": {
+    "root": 8,
+    "torso": 4,
+    "head": 4,
+    "arm_l": 4,
+    "arm_r": 4,
+    "fore_l": 4,
+    "fore_r": 4,
+    "hand_l": 4,
+    "hand_r": 4,
+    "leg_l": 4,
+    "leg_r": 4,
+    "shin_l": 4,
+    "shin_r": 4,
+    "finger_l0": 4,
+    "finger_l1": 4,
+    "finger_l2": 4,
+    "finger_l3": 4,
+    "finger_r0": 4,
+    "finger_r1": 4,
+    "finger_r2": 4,
+    "finger_r3": 4,
+    "hair_0": 4,
+    "hair_1": 4,
+    "hair_2": 4,
+    "hem": 4,
+    "scarf": 4,
+    "brow_l": 4,
+    "brow_r": 4,
+    "mouth": 4
+   }
+  },
+  {
+   "index": 1,
+   "character": "milo",
+   "action": "drink",
+   "start": 1.6,
+   "duration": 1.4,
+   "frames": [
+    9,
+    15
+   ],
+   "keyframe_step": 2,
+   "sampled_frames": 4,
+   "keyframe_inserts": 120,
+   "channel_keys": 360,
+   "joint_inserts": {
+    "root": 8,
+    "torso": 4,
+    "head": 4,
+    "arm_l": 4,
+    "arm_r": 4,
+    "fore_l": 4,
+    "fore_r": 4,
+    "hand_l": 4,
+    "hand_r": 4,
+    "leg_l": 4,
+    "leg_r": 4,
+    "shin_l": 4,
+    "shin_r": 4,
+    "finger_l0": 4,
+    "finger_l1": 4,
+    "finger_l2": 4,
+    "finger_l3": 4,
+    "finger_r0": 4,
+    "finger_r1": 4,
+    "finger_r2": 4,
+    "finger_r3": 4,
+    "hair_0": 4,
+    "hair_1": 4,
+    "hair_2": 4,
+    "hem": 4,
+    "scarf": 4,
+    "brow_l": 4,
+    "brow_r": 4,
+    "mouth": 4
+   }
+  },
+  {
+   "index": 2,
+   "character": "milo",
+   "action": "pickup",
+   "start": 3.0,
+   "duration": 1.2,
+   "frames": [
+    16,
+    21
+   ],
+   "keyframe_step": 2,
+   "sampled_frames": 3,
+   "keyframe_inserts": 90,
+   "channel_keys": 270,
+   "joint_inserts": {
+    "root": 6,
+    "torso": 3,
+    "head": 3,
+    "arm_l": 3,
+    "arm_r": 3,
+    "fore_l": 3,
+    "fore_r": 3,
+    "hand_l": 3,
+    "hand_r": 3,
+    "leg_l": 3,
+    "leg_r": 3,
+    "shin_l": 3,
+    "shin_r": 3,
+    "finger_l0": 3,
+    "finger_l1": 3,
+    "finger_l2": 3,
+    "finger_l3": 3,
+    "finger_r0": 3,
+    "finger_r1": 3,
+    "finger_r2": 3,
+    "finger_r3": 3,
+    "hair_0": 3,
+    "hair_1": 3,
+    "hair_2": 3,
+    "hem": 3,
+    "scarf": 3,
+    "brow_l": 3,
+    "brow_r": 3,
+    "mouth": 3
+   }
+  },
+  {
+   "index": 3,
+   "character": "milo",
+   "action": "throw",
+   "start": 4.2,
+   "duration": 1.3,
+   "frames": [
+    22,
+    27
+   ],
+   "keyframe_step": 2,
+   "sampled_frames": 3,
+   "keyframe_inserts": 90,
+   "channel_keys": 270,
+   "joint_inserts": {
+    "root": 6,
+    "torso": 3,
+    "head": 3,
+    "arm_l": 3,
+    "arm_r": 3,
+    "fore_l": 3,
+    "fore_r": 3,
+    "hand_l": 3,
+    "hand_r": 3,
+    "leg_l": 3,
+    "leg_r": 3,
+    "shin_l": 3,
+    "shin_r": 3,
+    "finger_l0": 3,
+    "finger_l1": 3,
+    "finger_l2": 3,
+    "finger_l3": 3,
+    "finger_r0": 3,
+    "finger_r1": 3,
+    "finger_r2": 3,
+    "finger_r3": 3,
+    "hair_0": 3,
+    "hair_1": 3,
+    "hair_2": 3,
+    "hem": 3,
+    "scarf": 3,
+    "brow_l": 3,
+    "brow_r": 3,
+    "mouth": 3
+   }
+  },
+  {
+   "index": 4,
+   "character": "milo",
+   "action": "dance",
+   "start": 5.5,
+   "duration": 2.0,
+   "frames": [
+    28,
+    37
+   ],
+   "keyframe_step": 2,
+   "sampled_frames": 5,
+   "keyframe_inserts": 150,
+   "channel_keys": 450,
+   "joint_inserts": {
+    "root": 10,
+    "torso": 5,
+    "head": 5,
+    "arm_l": 5,
+    "arm_r": 5,
+    "fore_l": 5,
+    "fore_r": 5,
+    "hand_l": 5,
+    "hand_r": 5,
+    "leg_l": 5,
+    "leg_r": 5,
+    "shin_l": 5,
+    "shin_r": 5,
+    "finger_l0": 5,
+    "finger_l1": 5,
+    "finger_l2": 5,
+    "finger_l3": 5,
+    "finger_r0": 5,
+    "finger_r1": 5,
+    "finger_r2": 5,
+    "finger_r3": 5,
+    "hair_0": 5,
+    "hair_1": 5,
+    "hair_2": 5,
+    "hem": 5,
+    "scarf": 5,
+    "brow_l": 5,
+    "brow_r": 5,
+    "mouth": 5
+   }
+  },
+  {
+   "index": 5,
+   "character": "milo",
+   "action": "surprised",
+   "start": 7.5,
+   "duration": 1.0,
+   "frames": [
+    38,
+    42
+   ],
+   "keyframe_step": 2,
+   "sampled_frames": 3,
+   "keyframe_inserts": 90,
+   "channel_keys": 270,
+   "joint_inserts": {
+    "root": 6,
+    "torso": 3,
+    "head": 3,
+    "arm_l": 3,
+    "arm_r": 3,
+    "fore_l": 3,
+    "fore_r": 3,
+    "hand_l": 3,
+    "hand_r": 3,
+    "leg_l": 3,
+    "leg_r": 3,
+    "shin_l": 3,
+    "shin_r": 3,
+    "finger_l0": 3,
+    "finger_l1": 3,
+    "finger_l2": 3,
+    "finger_l3": 3,
+    "finger_r0": 3,
+    "finger_r1": 3,
+    "finger_r2": 3,
+    "finger_r3": 3,
+    "hair_0": 3,
+    "hair_1": 3,
+    "hair_2": 3,
+    "hem": 3,
+    "scarf": 3,
+    "brow_l": 3,
+    "brow_r": 3,
+    "mouth": 3
+   }
+  },
+  {
+   "index": 6,
+   "character": "milo",
+   "action": "talk",
+   "start": 8.5,
+   "duration": 1.5,
+   "frames": [
+    43,
+    50
+   ],
+   "keyframe_step": 2,
+   "sampled_frames": 4,
+   "keyframe_inserts": 120,
+   "channel_keys": 360,
+   "joint_inserts": {
+    "root": 8,
+    "torso": 4,
+    "head": 4,
+    "arm_l": 4,
+    "arm_r": 4,
+    "fore_l": 4,
+    "fore_r": 4,
+    "hand_l": 4,
+    "hand_r": 4,
+    "leg_l": 4,
+    "leg_r": 4,
+    "shin_l": 4,
+    "shin_r": 4,
+    "finger_l0": 4,
+    "finger_l1": 4,
+    "finger_l2": 4,
+    "finger_l3": 4,
+    "finger_r0": 4,
+    "finger_r1": 4,
+    "finger_r2": 4,
+    "finger_r3": 4,
+    "hair_0": 4,
+    "hair_1": 4,
+    "hair_2": 4,
+    "hem": 4,
+    "scarf": 4,
+    "brow_l": 4,
+    "brow_r": 4,
+    "mouth": 4
+   }
+  },
+  {
+   "index": 7,
+   "character": "shadow",
+   "action": "wave",
+   "start": 0,
+   "duration": 1.6,
+   "frames": [
+    1,
+    8
+   ],
+   "keyframe_step": 2,
+   "sampled_frames": 4,
+   "keyframe_inserts": 120,
+   "channel_keys": 360,
+   "joint_inserts": {
+    "root": 8,
+    "torso": 4,
+    "head": 4,
+    "arm_l": 4,
+    "arm_r": 4,
+    "fore_l": 4,
+    "fore_r": 4,
+    "hand_l": 4,
+    "hand_r": 4,
+    "leg_l": 4,
+    "leg_r": 4,
+    "shin_l": 4,
+    "shin_r": 4,
+    "finger_l0": 4,
+    "finger_l1": 4,
+    "finger_l2": 4,
+    "finger_l3": 4,
+    "finger_r0": 4,
+    "finger_r1": 4,
+    "finger_r2": 4,
+    "finger_r3": 4,
+    "hair_0": 4,
+    "hair_1": 4,
+    "hair_2": 4,
+    "hem": 4,
+    "scarf": 4,
+    "brow_l": 4,
+    "brow_r": 4,
+    "mouth": 4
+   }
+  },
+  {
+   "index": 8,
+   "character": "shadow",
+   "action": "dance",
+   "start": 1.6,
+   "duration": 2.2,
+   "frames": [
+    9,
+    19
+   ],
+   "keyframe_step": 2,
+   "sampled_frames": 6,
+   "keyframe_inserts": 180,
+   "channel_keys": 540,
+   "joint_inserts": {
+    "root": 12,
+    "torso": 6,
+    "head": 6,
+    "arm_l": 6,
+    "arm_r": 6,
+    "fore_l": 6,
+    "fore_r": 6,
+    "hand_l": 6,
+    "hand_r": 6,
+    "leg_l": 6,
+    "leg_r": 6,
+    "shin_l": 6,
+    "shin_r": 6,
+    "finger_l0": 6,
+    "finger_l1": 6,
+    "finger_l2": 6,
+    "finger_l3": 6,
+    "finger_r0": 6,
+    "finger_r1": 6,
+    "finger_r2": 6,
+    "finger_r3": 6,
+    "hair_0": 6,
+    "hair_1": 6,
+    "hair_2": 6,
+    "hem": 6,
+    "scarf": 6,
+    "brow_l": 6,
+    "brow_r": 6,
+    "mouth": 6
+   }
+  },
+  {
+   "index": 9,
+   "character": "shadow",
+   "action": "hug",
+   "start": 3.8,
+   "duration": 1.7,
+   "frames": [
+    20,
+    27
+   ],
+   "keyframe_step": 2,
+   "sampled_frames": 4,
+   "keyframe_inserts": 120,
+   "channel_keys": 360,
+   "joint_inserts": {
+    "root": 8,
+    "torso": 4,
+    "head": 4,
+    "arm_l": 4,
+    "arm_r": 4,
+    "fore_l": 4,
+    "fore_r": 4,
+    "hand_l": 4,
+    "hand_r": 4,
+    "leg_l": 4,
+    "leg_r": 4,
+    "shin_l": 4,
+    "shin_r": 4,
+    "finger_l0": 4,
+    "finger_l1": 4,
+    "finger_l2": 4,
+    "finger_l3": 4,
+    "finger_r0": 4,
+    "finger_r1": 4,
+    "finger_r2": 4,
+    "finger_r3": 4,
+    "hair_0": 4,
+    "hair_1": 4,
+    "hair_2": 4,
+    "hem": 4,
+    "scarf": 4,
+    "brow_l": 4,
+    "brow_r": 4,
+    "mouth": 4
+   }
+  },
+  {
+   "index": 10,
+   "character": "shadow",
+   "action": "point",
+   "start": 5.5,
+   "duration": 1.2,
+   "frames": [
+    28,
+    33
+   ],
+   "keyframe_step": 2,
+   "sampled_frames": 3,
+   "keyframe_inserts": 90,
+   "channel_keys": 270,
+   "joint_inserts": {
+    "root": 6,
+    "torso": 3,
+    "head": 3,
+    "arm_l": 3,
+    "arm_r": 3,
+    "fore_l": 3,
+    "fore_r": 3,
+    "hand_l": 3,
+    "hand_r": 3,
+    "leg_l": 3,
+    "leg_r": 3,
+    "shin_l": 3,
+    "shin_r": 3,
+    "finger_l0": 3,
+    "finger_l1": 3,
+    "finger_l2": 3,
+    "finger_l3": 3,
+    "finger_r0": 3,
+    "finger_r1": 3,
+    "finger_r2": 3,
+    "finger_r3": 3,
+    "hair_0": 3,
+    "hair_1": 3,
+    "hair_2": 3,
+    "hem": 3,
+    "scarf": 3,
+    "brow_l": 3,
+    "brow_r": 3,
+    "mouth": 3
+   }
+  },
+  {
+   "index": 11,
+   "character": "shadow",
+   "action": "idle",
+   "start": 6.7,
+   "duration": 0.8,
+   "frames": [
+    34,
+    37
+   ],
+   "keyframe_step": 2,
+   "sampled_frames": 2,
+   "keyframe_inserts": 60,
+   "channel_keys": 180,
+   "joint_inserts": {
+    "root": 4,
+    "torso": 2,
+    "head": 2,
+    "arm_l": 2,
+    "arm_r": 2,
+    "fore_l": 2,
+    "fore_r": 2,
+    "hand_l": 2,
+    "hand_r": 2,
+    "leg_l": 2,
+    "leg_r": 2,
+    "shin_l": 2,
+    "shin_r": 2,
+    "finger_l0": 2,
+    "finger_l1": 2,
+    "finger_l2": 2,
+    "finger_l3": 2,
+    "finger_r0": 2,
+    "finger_r1": 2,
+    "finger_r2": 2,
+    "finger_r3": 2,
+    "hair_0": 2,
+    "hair_1": 2,
+    "hair_2": 2,
+    "hem": 2,
+    "scarf": 2,
+    "brow_l": 2,
+    "brow_r": 2,
+    "mouth": 2
+   }
+  },
+  {
+   "index": 12,
+   "character": "shadow",
+   "action": "sleep",
+   "start": 7.5,
+   "duration": 2.5,
+   "frames": [
+    38,
+    50
+   ],
+   "keyframe_step": 2,
+   "sampled_frames": 7,
+   "keyframe_inserts": 210,
+   "channel_keys": 630,
+   "joint_inserts": {
+    "root": 14,
+    "torso": 7,
+    "head": 7,
+    "arm_l": 7,
+    "arm_r": 7,
+    "fore_l": 7,
+    "fore_r": 7,
+    "hand_l": 7,
+    "hand_r": 7,
+    "leg_l": 7,
+    "leg_r": 7,
+    "shin_l": 7,
+    "shin_r": 7,
+    "finger_l0": 7,
+    "finger_l1": 7,
+    "finger_l2": 7,
+    "finger_l3": 7,
+    "finger_r0": 7,
+    "finger_r1": 7,
+    "finger_r2": 7,
+    "finger_r3": 7,
+    "hair_0": 7,
+    "hair_1": 7,
+    "hair_2": 7,
+    "hem": 7,
+    "scarf": 7,
+    "brow_l": 7,
+    "brow_r": 7,
+    "mouth": 7
+   }
+  }
+ ],
+ "by_character": {
+  "milo": {
+   "steps": 7,
+   "sampled_frames": 26,
+   "keyframe_inserts": 780,
+   "channel_keys": 2340
+  },
+  "shadow": {
+   "steps": 6,
+   "sampled_frames": 26,
+   "keyframe_inserts": 780,
+   "channel_keys": 2340
+  }
+ },
+ "by_action": {
+  "eat": {
+   "steps": 1,
+   "sampled_frames": 4,
+   "keyframe_inserts": 120,
+   "channel_keys": 360
+  },
+  "drink": {
+   "steps": 1,
+   "sampled_frames": 4,
+   "keyframe_inserts": 120,
+   "channel_keys": 360
+  },
+  "pickup": {
+   "steps": 1,
+   "sampled_frames": 3,
+   "keyframe_inserts": 90,
+   "channel_keys": 270
+  },
+  "throw": {
+   "steps": 1,
+   "sampled_frames": 3,
+   "keyframe_inserts": 90,
+   "channel_keys": 270
+  },
+  "dance": {
+   "steps": 2,
+   "sampled_frames": 11,
+   "keyframe_inserts": 330,
+   "channel_keys": 990
+  },
+  "surprised": {
+   "steps": 1,
+   "sampled_frames": 3,
+   "keyframe_inserts": 90,
+   "channel_keys": 270
+  },
+  "talk": {
+   "steps": 1,
+   "sampled_frames": 4,
+   "keyframe_inserts": 120,
+   "channel_keys": 360
+  },
+  "wave": {
+   "steps": 1,
+   "sampled_frames": 4,
+   "keyframe_inserts": 120,
+   "channel_keys": 360
+  },
+  "hug": {
+   "steps": 1,
+   "sampled_frames": 4,
+   "keyframe_inserts": 120,
+   "channel_keys": 360
+  },
+  "point": {
+   "steps": 1,
+   "sampled_frames": 3,
+   "keyframe_inserts": 90,
+   "channel_keys": 270
+  },
+  "idle": {
+   "steps": 1,
+   "sampled_frames": 2,
+   "keyframe_inserts": 60,
+   "channel_keys": 180
+  },
+  "sleep": {
+   "steps": 1,
+   "sampled_frames": 7,
+   "keyframe_inserts": 210,
+   "channel_keys": 630
+  }
+ },
+ "joint_inserts": {
+  "root": 104,
+  "torso": 52,
+  "head": 52,
+  "arm_l": 52,
+  "arm_r": 52,
+  "fore_l": 52,
+  "fore_r": 52,
+  "hand_l": 52,
+  "hand_r": 52,
+  "leg_l": 52,
+  "leg_r": 52,
+  "shin_l": 52,
+  "shin_r": 52,
+  "finger_l0": 52,
+  "finger_l1": 52,
+  "finger_l2": 52,
+  "finger_l3": 52,
+  "finger_r0": 52,
+  "finger_r1": 52,
+  "finger_r2": 52,
+  "finger_r3": 52,
+  "hair_0": 52,
+  "hair_1": 52,
+  "hair_2": 52,
+  "hem": 52,
+  "scarf": 52,
+  "brow_l": 52,
+  "brow_r": 52,
+  "mouth": 52
+ },
+ "totals": {
+  "steps": 13,
+  "sampled_frames": 52,
+  "keyframe_inserts": 1560,
+  "channel_keys": 4680
+ },
+ "warnings": [],
+ "blender_actual": {
+  "quality": "fast",
+  "lighting": "kitchen",
+  "resolution": [
+   400,
+   712
+  ],
+  "fps": 5,
+  "frames": 50,
+  "objects": 142,
+  "fcurves": 858,
+  "keyframe_points": 6201,
+  "per_object": {
+   "Camera": {
+    "fcurves": 6,
+    "keyframe_points": 6
+   },
+   "fx_dust_34_0": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_dust_34_1": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_dust_34_2": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_dust_34_3": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_dust_34_4": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_dust_34_5": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_dust_34_6": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_dust_34_7": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_dust_34_8": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_dust_34_9": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_20_0": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_20_1": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_20_2": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_20_3": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_20_4": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_20_5": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_20_6": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_20_7": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_20_8": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_20_9": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_43_0": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_43_1": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_43_2": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_43_3": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_43_4": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_43_5": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_43_6": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_43_7": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_43_8": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_hearts_43_9": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_28_0": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_28_1": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_28_2": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_28_3": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_28_4": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_28_5": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_28_6": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_28_7": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_28_8": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_28_9": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_38_0": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_38_1": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_38_2": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_38_3": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_38_4": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_38_5": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_38_6": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_38_7": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_38_8": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_38_9": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_9_0": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_9_1": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_9_2": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_9_3": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_9_4": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_9_5": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_9_6": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_9_7": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_9_8": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_sparkles_9_9": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_zzz_38_0": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_zzz_38_1": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_zzz_38_2": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_zzz_38_3": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_zzz_38_4": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_zzz_38_5": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_zzz_38_6": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_zzz_38_7": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_zzz_38_8": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "fx_zzz_38_9": {
+    "fcurves": 9,
+    "keyframe_points": 18
+   },
+   "milo_arm_l": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_arm_r": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_brow_l": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_brow_r": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_face_happy": {
+    "fcurves": 3,
+    "keyframe_points": 21
+   },
+   "milo_face_sleep": {
+    "fcurves": 3,
+    "keyframe_points": 21
+   },
+   "milo_face_smile": {
+    "fcurves": 3,
+    "keyframe_points": 21
+   },
+   "milo_face_surprise": {
+    "fcurves": 3,
+    "keyframe_points": 21
+   },
+   "milo_finger_l0": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_finger_l1": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_finger_l2": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_finger_l3": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_finger_r0": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_finger_r1": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_finger_r2": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_finger_r3": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_fore_l": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_fore_r": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_hair_0": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_hair_1": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_hair_2": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_hand_l": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_hand_r": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_head": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_hem": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_leg_l": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_leg_r": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_mouth": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_prop_apple": {
+    "fcurves": 3,
+    "keyframe_points": 21
+   },
+   "milo_prop_ball": {
+    "fcurves": 3,
+    "keyframe_points": 21
+   },
+   "milo_prop_cup": {
+    "fcurves": 3,
+    "keyframe_points": 21
+   },
+   "milo_root": {
+    "fcurves": 6,
+    "keyframe_points": 156
+   },
+   "milo_scarf": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_shin_l": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_shin_r": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "milo_throw_ball": {
+    "fcurves": 6,
+    "keyframe_points": 18
+   },
+   "milo_torso": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_arm_l": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_arm_r": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_brow_l": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_brow_r": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_eye": {
+    "fcurves": 3,
+    "keyframe_points": 18
+   },
+   "shadow_eye.001": {
+    "fcurves": 3,
+    "keyframe_points": 18
+   },
+   "shadow_finger_l0": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_finger_l1": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_finger_l2": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_finger_l3": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_finger_r0": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_finger_r1": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_finger_r2": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_finger_r3": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_fore_l": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_fore_r": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_hair_0": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_hair_1": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_hair_2": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_hand_l": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_hand_r": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_head": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_hem": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_leg_l": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_leg_r": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_mouth": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_prop_apple": {
+    "fcurves": 3,
+    "keyframe_points": 18
+   },
+   "shadow_prop_ball": {
+    "fcurves": 3,
+    "keyframe_points": 18
+   },
+   "shadow_prop_cup": {
+    "fcurves": 3,
+    "keyframe_points": 18
+   },
+   "shadow_root": {
+    "fcurves": 6,
+    "keyframe_points": 156
+   },
+   "shadow_scarf": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_shin_l": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_shin_r": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   },
+   "shadow_torso": {
+    "fcurves": 3,
+    "keyframe_points": 78
+   }
+  }
+ }
+}

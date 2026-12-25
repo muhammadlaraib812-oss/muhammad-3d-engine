@@ -82,7 +82,11 @@ try:
     print('ENGINE_DENOISE_ON')
 except Exception as e:
     print('ENGINE_DENOISE_OFF', e)
-P = palette(); used_light = lighting(LIGHT); build_scene(tl.get('scene', 'kitchen'), P)
+P = palette(); used_light = lighting(LIGHT)
+bg_refs = build_scene(tl.get('scene', 'kitchen'), P)
+from engine.background import animate as animate_background
+bg_keys = animate_background(bg_refs, dur, FPS, tl.get('background'))
+print('ENGINE_BG_KEYS', bg_keys)
 chars = {}
 for c in tl['characters']:
     chars[c['name']] = build_character(c['name'], P, shadow=c.get('shadow', False),
@@ -129,7 +133,7 @@ for ob in bpy.data.objects:
     if curves:
         per_object[ob.name] = dict(fcurves=len(curves), keyframe_points=keys)
         tot_curves += len(curves); tot_keys += keys
-qa = dict(quality=QUALITY, lighting=used_light, resolution=[W, H], fps=FPS,
+qa = dict(quality=QUALITY, lighting=used_light, background_keys=bg_keys, resolution=[W, H], fps=FPS,
           frames=sc.frame_end, objects=len(per_object), fcurves=tot_curves,
           keyframe_points=tot_keys, per_object=per_object)
 with open(os.path.join(outdir, 'movement-qa-blender.json'), 'w') as f:

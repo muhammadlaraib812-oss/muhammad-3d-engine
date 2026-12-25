@@ -15,11 +15,11 @@ JOINTS = ['root', 'torso', 'head', 'arm_l', 'arm_r', 'fore_l', 'fore_r',
           'brow_l', 'brow_r', 'mouth']
 ACTIONS = {'idle', 'walk', 'run', 'wave', 'point', 'dodge', 'hug', 'jump', 'sit', 'stand',
            'eat', 'drink', 'pickup', 'throw', 'dance', 'sleep', 'surprised', 'talk'}
-# v4 per sampled frame: root location+rotation (2 inserts), other 28 joints
-# 1 insert each (mouth = scale) = 30 inserts x 3 channels = 90 channel keys.
-# Expression/prop/particle/camera keys are extra in Blender actuals.
-INSERTS_PER_FRAME = 30
-CHANNEL_KEYS_PER_FRAME = 90
+# v7 per sampled frame: root location+rotation+scale/squash (3 inserts),
+# other 28 joints 1 insert each (mouth = scale) = 31 inserts x 3 = 93 keys.
+# Expression/prop/particle/camera/background keys are extra in Blender actuals.
+INSERTS_PER_FRAME = 31
+CHANNEL_KEYS_PER_FRAME = 93
 
 def analyze(tl, fps=12):
     chars = {c['name'] for c in tl.get('characters', [])}
@@ -40,7 +40,7 @@ def analyze(tl, fps=12):
         if char not in chars:
             warnings.append(f"step {i}: unknown character '{char}'")
         spans.setdefault(char, []).append((step['start'], step['start'] + step['duration'], i, action))
-        joint_inserts = {j: sampled * (2 if j == 'root' else 1) for j in JOINTS}
+        joint_inserts = {j: sampled * (3 if j == 'root' else 1) for j in JOINTS}
         for j, n in joint_inserts.items():
             by_joint[j] += n
         rec = dict(index=i, character=char, action=action, start=step['start'],

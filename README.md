@@ -142,3 +142,22 @@ git push -u origin master
 - Sample `examples/test_v6.json`: run→360° dance→jump (fast movement proof).
   Rendered native 24fps preview preset (96 real frames = 96 output frames,
   zero invented). Preview = 1 TAA sample, no shadows, fast materials; balanced/movie add motion blur + shadows.
+
+## v7 — cinematic grade + better animation + living background
+- **Color grading**: `--grade cinematic` (new default, teal shadows / orange
+  highlights + S-curve + vignette), `teal_orange` (stronger blockbuster),
+  `golden` (warm golden-hour), `warm` improved; polished/movie/vivid kept.
+- **Animation quality**: smootherstep (quintic) travel easing, ease-out-back
+  overshoot, anticipation crouch before jump / freeze before surprised,
+  landing squash, squash & stretch on root (volume-preserving, feet planted,
+  per-step `"squash":0..1.5` param), forearm/head follow-through lag,
+  wave arm raise overshoot, pickup effort + lift overshoot. QA now counts
+  root scale: 31 inserts / 93 channel keys per sampled frame.
+- **Animated background** (`engine/background.py`, on by default,
+  timeline `"background":{"enabled":true,"speed":1.0}`): kitchen window
+  clouds drift + sun pulse, pendant sway, clock hour/minute hands move,
+  plant sway, curtain breeze, kettle steam rising, dust motes; street sky
+  clouds, tree sway, falling leaves, passing car.
+- Native 24fps, no interpolation tearing (v6 rule kept).
+- Sample `examples/test_v7.json`: run→jump (anticipation/squash)→dance,
+  shadow wave→surprised→dance, animated kitchen, cinematic grade.
