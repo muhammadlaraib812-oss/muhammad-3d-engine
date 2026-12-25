@@ -18,6 +18,7 @@ def mat(name, rgb, rough=.6, alpha=1.0, emit=0.0, tex=None,
     nt = m.node_tree; b = nt.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value = (*srgb(rgb), 1)
     b.inputs['Roughness'].default_value = rough
+    if os.environ.get('ENGINE_FAST'): subsurface=coat=sheen=0  # v6 software-GL speed
     _set(b, 'Subsurface Weight', subsurface)
     if subsurface:
         _set(b, 'Subsurface Radius', (1.0, 0.45, 0.3))

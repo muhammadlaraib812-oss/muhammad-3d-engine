@@ -14,10 +14,11 @@ QUALITY = argv[5] if len(argv) > 5 else 'balanced'
 LIGHT = argv[6] if len(argv) > 6 and argv[6] != 'auto' else tl.get('lighting', tl.get('scene', 'kitchen'))
 # CPU software-GL reality: measured ~3min/frame at 540x960/32 samples, ~1min at
 # 360x640/16. Presets tuned so a 6s clip renders in minutes, not hours.
-Q = {'fast':     dict(samples=4,  gtao=False, shadow_rays=1, shadow_steps=4, blur=False, denoise=False),
-     'draft':    dict(samples=8,  gtao=False, shadow_rays=2, shadow_steps=6, blur=False, denoise=False),
-     'balanced': dict(samples=8, gtao=False, shadow_rays=1, shadow_steps=4, blur=False, denoise=False),  # v5 clear+usable CPU
-     'movie':    dict(samples=32, gtao=True,  shadow_rays=3, shadow_steps=10, blur=False, denoise=True),
+Q = {'preview': dict(samples=1, gtao=False, shadow_rays=1, shadow_steps=2, blur=False, denoise=False),  # v6 CPU preview
+     'fast':     dict(samples=4,  gtao=False, shadow_rays=1, shadow_steps=4, blur=False, denoise=False),  # v6 fast=no blur for speed, draft+ blur on
+     'draft':    dict(samples=8, gtao=False, shadow_rays=2, shadow_steps=6, blur=True, denoise=False),  # v6
+     'balanced': dict(samples=16, gtao=False, shadow_rays=2, shadow_steps=6, blur=True, denoise=False),  # v6 motion blur+AA, no tearing
+     'movie':    dict(samples=32, gtao=True,  shadow_rays=3, shadow_steps=10, blur=True, denoise=True),  # v6 blur on
      'ultra':    dict(samples=48, gtao=True,  shadow_rays=4, shadow_steps=12, blur=True,  denoise=True)}  # v5: TAA samples = anti-aliasing
 q = Q.get(QUALITY, Q['balanced'])
 os.makedirs(outdir, exist_ok=True)
@@ -27,7 +28,7 @@ dur = tl.get('duration', 6); sc.frame_start = 1; sc.frame_end = int(dur * FPS)
 CHUNK = (int(argv[7]), int(argv[8])) if len(argv) > 8 else None
 sc.render.engine = 'BLENDER_EEVEE_NEXT'
 sc.eevee.taa_render_samples = q['samples']
-sc.eevee.use_shadows = True
+sc.eevee.use_shadows = QUALITY!='preview'  # v6 preview speed
 for prop, val in (('use_gtao', q['gtao']), ('gtao_quality', 0.75), ('gtao_distance', 0.5),
                   ('shadow_ray_count', q['shadow_rays']), ('shadow_step_count', q['shadow_steps']),
                   ('shadow_resolution_scale', 1.0)):
@@ -35,8 +36,10 @@ for prop, val in (('use_gtao', q['gtao']), ('gtao_quality', 0.75), ('gtao_distan
         try: setattr(sc.eevee, prop, val)
         except Exception: pass
 sc.render.use_motion_blur = q['blur']
+try: sc.render.motion_blur_position='CENTER'
+except Exception: pass
 if q['blur']:
-    sc.render.motion_blur_shutter = 0.4
+    sc.render.motion_blur_shutter = 0.35  # v6 natural blur, hides strobing without smearing
 sc.render.resolution_x, sc.render.resolution_y = W, H; sc.render.resolution_percentage = 100
 # v4 faster render: persistent data, simplify, smaller shadow maps on fast/draft
 sc.render.use_persistent_data = True

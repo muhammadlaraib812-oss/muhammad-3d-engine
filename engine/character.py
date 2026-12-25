@@ -11,12 +11,12 @@ def empty(name,loc,parent=None):
 def box(name,loc,scale,material,parent=None,bevel=.03):
     bpy.ops.mesh.primitive_cube_add(location=loc); o=bpy.context.object; o.name=name; o.scale=scale
     if bevel:
-        m=o.modifiers.new('bev','BEVEL'); m.width=bevel; m.segments=2  # v4: fewer segs = faster
+        m=o.modifiers.new('bev','BEVEL'); m.width=bevel; m.segments=2
     o.data.materials.append(material)
     if parent:o.parent=parent
     return o
 def sphere(name,loc,scale,material,parent=None):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=12,location=loc)  # v4 faster
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=20,ring_count=14,location=loc)  # v4 faster
     o=bpy.context.object; o.name=name; o.scale=scale; bpy.ops.object.shade_smooth()
     o.data.materials.append(material)
     if parent:o.parent=parent
@@ -39,6 +39,12 @@ def build_character(name,P,shadow=False,loc=(0,0,0)):
     if not shadow:
         box(name+'_scarfmesh',(0,0.05,-0.22),(.10,.04,.26),P['red'],scarf,.03)
         box(name+'_scarfband',(0,-0.02,0.02),(.20,.20,.07),P['red'],torso,.05)
+    if not shadow:  # v6 outfit detail: collar, buttons, pocket, stripe
+        box(name+'_collar',(0,-0.10,0.58),(.20,.14,.06),P['teal'],torso,.03)
+        for i,bz in enumerate((0.42,0.28,0.14)):
+            sphere(f'{name}_button{i}',(0,-0.245,bz),(.035,.02,.035),P['yellow'],torso)
+        box(name+'_pocket',(0.18,-0.22,0.30),(.09,.03,.11),P['teal'],torso,.02)
+        box(name+'_stripe',(0,-0.235,-0.02),(.31,.02,.05),P['red'],torso,.01)
     head=empty(name+'_head',(0,0,0.78),torso)
     box(name+'_skull',(0,0,0.30),(.35,.33,.35),skin,head,.13)
     box(name+'_jaw',(0,-0.03,0.02),(.28,.27,.10),skin,head,.06)
@@ -49,6 +55,8 @@ def build_character(name,P,shadow=False,loc=(0,0,0)):
             sphere(name+'_cheek',(sx*0.24,-0.30,0.16),(.09,.04,.07),P['pink'],head)
     box(name+'_haircap',(0,0.04,0.62),(.37,.35,.15),hair,head,.07)
     box(name+'_fringe',(0,-0.26,0.58),(.34,.10,.12),hair,head,.05)
+    for sx in (-1,1):  # v6 hair side panels
+        box(name+'_hairside',(sx*0.34,0.02,0.42),(.08,.30,.28),hair,head,.04)
     joints={'root':root,'torso':torso,'head':head,'hem':hem,'scarf':scarf}
     for i,dx in enumerate((-0.2,0.0,0.2)):  # hair tufts, secondary motion
         tuft=empty(f'{name}_hair_{i}',(dx,0.05,0.72),head)
@@ -107,6 +115,9 @@ def build_character(name,P,shadow=False,loc=(0,0,0)):
         box(f'{name}_shinmesh_{side}',(0,0,-0.19),(.115,.115,.23),pants,knee,.05)
         box(f'{name}_shoe_{side}',(0,-0.07,-0.43),(.13,.21,.08),P['shadow'] if shadow else P['shoe'],knee,.04)
         box(f'{name}_sole_{side}',(0,-0.07,-0.50),(.135,.22,.025),P['white'] if not shadow else P['shadow'],knee,.01)
+        sphere(f'{name}_shoetoe_{side}',(0,-0.26,-0.44),(.12,.08,.07),P['white'] if not shadow else P['shadow'],knee)  # v6
+        cyl_cuff=None
+        box(f'{name}_cuff_{side}',(0,0,-0.34),(.125,.125,.06),P['teal'] if not shadow else P['shadow'],knee,.02)  # v6 pant cuff
         joints[f'arm_{side}']=sh; joints[f'fore_{side}']=el; joints[f'leg_{side}']=hip; joints[f'shin_{side}']=knee
     # held props on right hand (scale 0 = hidden, movements show them)
     props={}

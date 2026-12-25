@@ -121,3 +121,24 @@ git push -u origin master
   (Laplacian variance + Tenengrad on sampled frames, same 1080x1920 output).
 - Sample: `examples/test_v5.json` = same movements as v4, polished picture;
   render: `python3 cli.py render examples/test_v5.json --quality balanced --fps 6 --jobs 4 --out output/test_v5.mp4`
+
+## v6 — no pixel tearing during movement
+- **Root cause fixed**: v5 sample rendered 50 frames at 5fps, then ffmpeg
+  `minterpolate=mci` invented 181 frames — invented pixels tore/broke around
+  moving characters. v6 default is **native 24fps render, `--interp none`**:
+  every output frame is a real Blender frame, nothing invented.
+- `--interp blend|mci` still available for low-fps previews (mci now uses
+  aobmc/bidir/vsbmc), but never default. Low-fps renders duplicate frames
+  (`fps=24`) instead of inventing pixels.
+- **Motion blur ON** for draft/balanced/movie/ultra (shutter 0.35, CENTER):
+  natural blur hides strobing. TAA samples raised (balanced 16) = temporal AA.
+- Temporal denoise removed (spatial-only hqdn3d) — it smeared moving pixels.
+  Gentler CAS 0.35 + unsharp 0.6 (heavy sharpen halos looked like tearing).
+  x264 crf14, preset slow, aq-mode=3, deblock -1.
+- **Character detail**: collar, buttons, pocket, stripe, hair side panels,
+  shoe toes, pant cuffs, smoother spheres.
+- **Environment detail**: fridge, stove+kettle, backsplash tiles, curtains,
+  plant, books, fruit bowl, tablecloth, rug pattern stripes.
+- Sample `examples/test_v6.json`: run→360° dance→jump (fast movement proof).
+  Rendered native 24fps preview preset (96 real frames = 96 output frames,
+  zero invented). Preview = 1 TAA sample, no shadows, fast materials; balanced/movie add motion blur + shadows.

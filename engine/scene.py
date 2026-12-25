@@ -63,6 +63,29 @@ def build_scene(preset,P):
         sphere('fruit2',(1.25,0.55,0.92),(.13,.13,.13),P['yellow'])
         box('shelf',(-2.2,2.85,2.4),(1.2,.08,.05),P['wood'],bevel=.02)
         for i in range(3): cyl('jar',(-2.8+i*0.6,2.8,2.65),.13,.4,[P['red'],P['yellow'],P['teal']][i])
+        # v6 environment detail: fridge, stove, plant, books, curtains, tiles, fruit bowl
+        box('fridge',(3.1,2.5,1.15),(.55,.5,1.15),P['white'],bevel=.05)
+        box('fridgedoor',(3.1,1.98,1.55),(.48,.03,.65),P['sky'],bevel=.02)
+        sphere('fridgehandle',(2.72,1.93,1.55),(.04,.04,.18),P['road'])
+        box('stove',(-0.2,2.55,0.5),(.65,.55,.5),P['white'],bevel=.04)
+        for dx,dy in ((-0.3,-0.25),(0.3,-0.25),(-0.3,0.25),(0.3,0.25)):
+            cyl('burner',(-0.2+dx,2.55+dy,1.02),.14,.03,P['road'])
+        cyl('kettle',(-0.45,2.35,1.18),.16,.28,P['red'])
+        for i in range(6):  # backsplash tiles
+            box(f'tile{i}',(-3.0+i*1.05,3.08,1.45),(.48,.04,.30),P['sky'] if i%2 else P['teal'],bevel=.01)
+        for sx in (-1,1):  # curtains
+            box('curtain',(1.7+sx*1.35,2.9,2.75),(.22,.06,1.2),P['red'],bevel=.05)
+        cyl('plantpot',(2.9,0.2,0.25),.28,.5,P['red'])
+        for i,(dx,dz) in enumerate(((-0.25,0.85),(0,1.1),(0.25,0.9),(-0.12,1.25),(0.15,1.3))):
+            sphere(f'leaf{i}',(2.9+dx,0.2,dz),(.22,.22,.30),P['green'])
+        for i in range(4):  # books on shelf
+            box(f'book{i}',(-1.55+i*0.22,2.82,2.68),(.09,.14,.24),[P['red'],P['yellow'],P['teal'],P['pink']][i],bevel=.01)
+        cyl('fruitbowl',(0.75,0.75,0.86),.34,.10,P['teal'])
+        for i,(dx,dy) in enumerate(((-0.15,0),(0.12,-0.1),(0,0.15))):
+            sphere(f'bowlfr{i}',(0.75+dx,0.75+dy,0.98),(.11,.11,.11),[P['red'],P['yellow'],P['green']][i])
+        box('tablecloth',(0.6,0.6,0.80),(1.02,.62,.025),P['pink'],bevel=.02)
+        for i in range(5):  # rug pattern stripes
+            box(f'rugstripe{i}',(-1.6+i*0.8,-1.1,0.045),(.18,1.35,.012),P['yellow'] if i%2 else P['red'],bevel=0)
 def camera(name='Camera'):
     bpy.ops.object.camera_add(location=(0,-7,2.2)); c=bpy.context.object; c.name=name
     c.data.lens=46; c.data.clip_end=100  # v5 closer/cleaner framing

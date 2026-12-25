@@ -7,7 +7,8 @@
 
 Quality presets v5 (render res -> TAA samples): draft 360x640/8, balanced 450x800/8 (default, clear+CPU-usable),
 movie 540x960/32+GTAO+denoise, ultra 720x1280/48+motion blur. Override with --width/--height.
-Post chain: light denoise -> motion interpolate 24fps -> lanczos upscale -> CAS sharpen ->
+v6 NO-TEARING: native 24fps render by default, NO minterpolate (invented frames tore pixels in v5).
+Post chain: spatial-only denoise -> lanczos upscale -> gentle CAS sharpen ->
 unsharp -> polished color grade (polished|movie|warm|vivid|none), x264 tune=animation crf16. Every render also writes a
 movement QA report (<out>-movement-qa.md/.json) + contact sheet, counting and
 verifying every single movement against Blender's actual f-curve keys.
@@ -16,7 +17,7 @@ import argparse, os, subprocess, sys, glob, json
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 BLENDER = os.path.expanduser('~/workspace/tools/blender/blender-softwaregl')
-RES = {'fast': (320, 568), 'draft': (360, 640), 'balanced': (450, 800), 'movie': (540, 960), 'ultra': (720, 1280)}  # v5 clearer defaults
+RES = {'preview': (360, 640), 'fast': (320, 568), 'draft': (360, 640), 'balanced': (450, 800), 'movie': (540, 960), 'ultra': (720, 1280)}  # v5 clearer defaults
 GRADES = {'polished': 'eq=contrast=1.08:saturation=1.16:brightness=0.012,curves=all=0/0 0.25/0.23 0.75/0.78 1/1',
           'movie': 'eq=contrast=1.07:saturation=1.14:brightness=0.01',
           'warm': 'eq=contrast=1.05:saturation=1.10,colorbalance=rs=0.06:bs=-0.06',
@@ -48,7 +49,7 @@ def cmd_render(a):
     for f in glob.glob(frames + '/*.png'):
         os.remove(f)
     env = dict(os.environ, LD_LIBRARY_PATH=os.path.expanduser('~/workspace/tools/libs/usr/lib/x86_64-linux-gnu'))
-    if a.quality in ('fast', 'draft'):
+    if a.quality in ('preview', 'fast', 'draft'):
         env['ENGINE_FAST'] = '1'  # skip procedural noise nodes = much faster software-GL
     tl = json.load(open(a.timeline)); total = int(tl.get('duration', 6) * a.fps)
     base = ['xvfb-run', '-a', BLENDER, '-b', '--python', os.path.join(ROOT, 'engine', 'main.py'), '--',
@@ -68,10 +69,17 @@ def cmd_render(a):
     w, h = a.upscale.split('x')
     vf = []
     if not a.no_denoise:
-        vf.append('hqdn3d=1.2:0.9:3:2')  # v5 light denoise, keep detail
-    vf.append('minterpolate=fps=24:mi_mode=mci')
+        vf.append('hqdn3d=1.0:0.7:0:0')  # v6 spatial-only: temporal denoise smeared moving pixels
+    # v6 tearing fix: native fps frames only. minterpolate mci invented frames and
+    # tore character edges during fast movement (v5: 50 real -> 231 frames).
+    if a.interp == 'mci' and a.fps < 24:
+        vf.append('minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1')
+    elif a.interp == 'blend' and a.fps < 24:
+        vf.append('minterpolate=fps=24:mi_mode=blend')
+    elif a.fps != 24:
+        vf.append('fps=24')  # duplicate/drop only, never invent pixels
     vf.append(f'scale={w}:{h}:flags=lanczos+accurate_rnd+full_chroma_inp')
-    vf.append('cas=0.55')  # v5 contrast-adaptive sharpen, crisp edges no halos
+    vf.append('cas=0.35')  # v6 gentler: heavy sharpen halos read as tearing on moving edges
     if a.sharpen > 0:
         vf.append(f'unsharp=5:5:{a.sharpen}:5:5:0.0')
     if GRADES[a.grade]:
@@ -88,7 +96,7 @@ def cmd_render(a):
             json.dump(events, fh, indent=1)
     subprocess.run(['ffmpeg', '-y', '-framerate', str(a.fps), '-i', os.path.join(frames, 'f_%04d.png')]
                    + audio_args + ['-vf', ','.join(vf), '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
-                    '-crf', str(a.crf), '-preset', 'medium', '-tune', 'animation', '-profile:v', 'high',
+                    '-crf', str(a.crf), '-preset', 'slow', '-tune', 'animation', '-g', '48', '-x264-params', 'aq-mode=3:deblock=-1,-1:psy-rd=1.0', '-profile:v', 'high',
                     '-movflags', '+faststart', out], check=True)
     # movement QA: planned counts vs Blender actual keys + contact sheet
     stem = os.path.splitext(out)[0]
@@ -111,12 +119,13 @@ def main():
     r.add_argument('--out', default='output/render.mp4')
     r.add_argument('--quality', choices=list(RES), default='balanced')
     r.add_argument('--width', type=int); r.add_argument('--height', type=int)
-    r.add_argument('--fps', type=int, default=12); r.add_argument('--upscale', default='1080x1920')
+    r.add_argument('--fps', type=int, default=24, help='native render fps (v6 default 24 = no tearing)');
+    r.add_argument('--interp', choices=['none','blend','mci'], default='none', help='frame interpolation; none=native frames only (recommended)'); r.add_argument('--upscale', default='1080x1920')
     r.add_argument('--lighting', default='auto',
                    choices=['auto', 'kitchen', 'street', 'sunset', 'night', 'studio'])
     r.add_argument('--grade', choices=list(GRADES), default='polished')
-    r.add_argument('--sharpen', type=float, default=1.0)
-    r.add_argument('--crf', type=int, default=16)
+    r.add_argument('--sharpen', type=float, default=0.6)
+    r.add_argument('--crf', type=int, default=14)
     r.add_argument('--no-denoise', action='store_true')
     r.add_argument('--jobs', type=int, default=2, help='parallel render chunks (v4)')
     r.add_argument('--no-sound', action='store_true')
