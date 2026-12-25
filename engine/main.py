@@ -1,0 +1,106 @@
+"""Blender entry: blender -b --python engine/main.py -- timeline.json outdir W H FPS [quality] [lighting]
+Quality presets: draft(4 samples) balanced(16) movie(32+GTAO+soft shadows) ultra(64+motion blur).
+Dumps actual f-curve key counts to outdir/movement-qa-blender.json for movement QA verification."""
+import bpy, sys, os, json
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from engine.materials import palette, lighting
+from engine.character import build_character
+from engine.scene import build_scene, camera, cam_key
+from engine import movements
+argv = sys.argv[sys.argv.index('--') + 1:]
+tl = json.load(open(argv[0])); outdir = argv[1]; W, H, FPS = int(argv[2]), int(argv[3]), int(argv[4])
+QUALITY = argv[5] if len(argv) > 5 else 'balanced'
+LIGHT = argv[6] if len(argv) > 6 and argv[6] != 'auto' else tl.get('lighting', tl.get('scene', 'kitchen'))
+# CPU software-GL reality: measured ~3min/frame at 540x960/32 samples, ~1min at
+# 360x640/16. Presets tuned so a 6s clip renders in minutes, not hours.
+Q = {'draft':    dict(samples=4,  gtao=False, shadow_rays=1, shadow_steps=4, blur=False, denoise=False),
+     'balanced': dict(samples=8,  gtao=False, shadow_rays=2, shadow_steps=6, blur=False, denoise=False),
+     'movie':    dict(samples=16, gtao=True,  shadow_rays=2, shadow_steps=8, blur=False, denoise=True),
+     'ultra':    dict(samples=32, gtao=True,  shadow_rays=4, shadow_steps=8, blur=True,  denoise=True)}
+q = Q.get(QUALITY, Q['balanced'])
+os.makedirs(outdir, exist_ok=True)
+bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete()
+sc = bpy.context.scene; sc.render.fps = FPS
+dur = tl.get('duration', 6); sc.frame_start = 1; sc.frame_end = int(dur * FPS)
+sc.render.engine = 'BLENDER_EEVEE_NEXT'
+sc.eevee.taa_render_samples = q['samples']
+sc.eevee.use_shadows = True
+for prop, val in (('use_gtao', q['gtao']), ('gtao_quality', 0.5), ('gtao_distance', 0.6),
+                  ('shadow_ray_count', q['shadow_rays']), ('shadow_step_count', q['shadow_steps']),
+                  ('shadow_resolution_scale', 1.0)):
+    if hasattr(sc.eevee, prop):
+        try: setattr(sc.eevee, prop, val)
+        except Exception: pass
+sc.render.use_motion_blur = q['blur']
+if q['blur']:
+    sc.render.motion_blur_shutter = 0.4
+sc.render.resolution_x, sc.render.resolution_y = W, H; sc.render.resolution_percentage = 100
+sc.render.film_transparent = False
+# movie color: AgX filmic roll-off, saturated look; fall back to Standard
+try:
+    sc.view_settings.view_transform = 'AgX'
+    sc.view_settings.look = 'AgX - Medium High Contrast'
+except Exception:
+    try:
+        sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'Medium Contrast'
+    except Exception:
+        pass
+sc.view_settings.exposure = 0.25; sc.view_settings.gamma = 1.0
+sc.render.image_settings.file_format = 'PNG'
+sc.render.image_settings.compression = 15
+sc.render.filepath = os.path.join(outdir, 'f_')
+# compositor denoise (best effort; ffmpeg hqdn3d also runs in cli.py)
+try:
+    assert q['denoise']
+    sc.use_nodes = True
+    nt = sc.node_tree; nt.nodes.clear()
+    rl = nt.nodes.new('CompositorNodeRLayers')
+    dn = nt.nodes.new('CompositorNodeDenoise')
+    comp = nt.nodes.new('CompositorNodeComposite')
+    nt.links.new(rl.outputs['Image'], dn.inputs['Image'])
+    nt.links.new(dn.outputs['Image'], comp.inputs['Image'])
+    print('ENGINE_DENOISE_ON')
+except Exception as e:
+    print('ENGINE_DENOISE_OFF', e)
+P = palette(); used_light = lighting(LIGHT); build_scene(tl.get('scene', 'kitchen'), P)
+chars = {}
+for c in tl['characters']:
+    chars[c['name']] = build_character(c['name'], P, shadow=c.get('shadow', False),
+                                       loc=tuple(c.get('start', [0, 0, 0])))
+for step in tl['steps']:
+    J = chars[step['character']]
+    f0 = int(step['start'] * FPS) + 1; f1 = int((step['start'] + step['duration']) * FPS)
+    movements.apply(J, step['action'], f0, f1, step.get('params', {}), FPS)
+cam = camera()
+for ck in tl.get('camera', [{'time': 0, 'loc': [0, -7, 2.2], 'look': [0, 0, 1.2]}]):
+    cam_key(cam, int(ck['time'] * FPS) + 1, tuple(ck['loc']), tuple(ck.get('look', [0, 0, 1.2])))
+
+def fcurves_of(action):
+    if hasattr(action, 'fcurves') and len(action.fcurves):
+        return list(action.fcurves)
+    out = []  # Blender 4.4+ layered actions
+    for layer in getattr(action, 'layers', []):
+        for strip in layer.strips:
+            bag = getattr(strip, 'channelbag', None)
+            if bag is not None:
+                out += list(bag.fcurves)
+    return out
+
+per_object, tot_curves, tot_keys = {}, 0, 0
+for ob in bpy.data.objects:
+    ad = ob.animation_data
+    if not ad or not ad.action:
+        continue
+    curves = fcurves_of(ad.action)
+    keys = sum(len(c.keyframe_points) for c in curves)
+    if curves:
+        per_object[ob.name] = dict(fcurves=len(curves), keyframe_points=keys)
+        tot_curves += len(curves); tot_keys += keys
+qa = dict(quality=QUALITY, lighting=used_light, resolution=[W, H], fps=FPS,
+          frames=sc.frame_end, objects=len(per_object), fcurves=tot_curves,
+          keyframe_points=tot_keys, per_object=per_object)
+with open(os.path.join(outdir, 'movement-qa-blender.json'), 'w') as f:
+    json.dump(qa, f, indent=1)
+print('ENGINE_QA_KEYS', tot_keys, 'curves', tot_curves, 'objects', len(per_object))
+bpy.ops.render.render(animation=True)
+print('ENGINE_RENDER_DONE', sc.frame_end)
