@@ -1,0 +1,218 @@
+{
+ "title": "v9 face/hands/body/background pixels+animation, bright, native 24fps",
+ "scene": "kitchen",
+ "duration": 7,
+ "music": true,
+ "transition": "none",
+ "background": {
+  "enabled": true,
+  "speed": 1.0
+ },
+ "characters": [
+  {
+   "name": "milo",
+   "start": [
+    -1.25,
+    -1.15,
+    0
+   ]
+  },
+  {
+   "name": "shadow",
+   "shadow": true,
+   "start": [
+    1.25,
+    -1.05,
+    0
+   ]
+  }
+ ],
+ "camera": [
+  {
+   "time": 0,
+   "loc": [
+    0,
+    -8.2,
+    2.05
+   ],
+   "look": [
+    0,
+    -0.7,
+    1.25
+   ],
+   "lens": 42
+  },
+  {
+   "time": 1.4,
+   "loc": [
+    -0.3,
+    -5.6,
+    1.95
+   ],
+   "look": [
+    -0.45,
+    -1.0,
+    1.4
+   ],
+   "lens": 48
+  },
+  {
+   "time": 2.6,
+   "loc": [
+    -0.5,
+    -4.9,
+    1.95
+   ],
+   "look": [
+    -0.5,
+    -1.1,
+    1.45
+   ],
+   "lens": 48
+  },
+  {
+   "time": 4.2,
+   "loc": [
+    -0.35,
+    -5.1,
+    1.9
+   ],
+   "look": [
+    -0.4,
+    -1.05,
+    1.4
+   ],
+   "lens": 47
+  },
+  {
+   "time": 5.4,
+   "loc": [
+    0.1,
+    -6.8,
+    2.0
+   ],
+   "look": [
+    0.15,
+    -0.75,
+    1.25
+   ],
+   "lens": 44
+  },
+  {
+   "time": 7,
+   "loc": [
+    0.4,
+    -7.3,
+    2.1
+   ],
+   "look": [
+    0.25,
+    -0.7,
+    1.25
+   ],
+   "lens": 44
+  }
+ ],
+ "steps": [
+  {
+   "character": "milo",
+   "action": "run",
+   "start": 0,
+   "duration": 1.4,
+   "params": {
+    "move_to": [
+     -0.35,
+     -1.15,
+     0
+    ]
+   }
+  },
+  {
+   "character": "milo",
+   "action": "wave",
+   "start": 1.4,
+   "duration": 1.2,
+   "params": {
+    "facing_deg": 0
+   }
+  },
+  {
+   "character": "milo",
+   "action": "talk",
+   "start": 2.6,
+   "duration": 1.6,
+   "params": {
+    "facing_deg": 0,
+    "talk": "hello bro amazing engine",
+    "particles": "hearts"
+   }
+  },
+  {
+   "character": "milo",
+   "action": "jump",
+   "start": 4.2,
+   "duration": 1.0,
+   "params": {
+    "facing_deg": 0,
+    "height": 0.75
+   }
+  },
+  {
+   "character": "milo",
+   "action": "dance",
+   "start": 5.2,
+   "duration": 1.8,
+   "params": {
+    "facing_deg": 0,
+    "spin_deg": 360
+   }
+  },
+  {
+   "character": "shadow",
+   "action": "point",
+   "start": 0,
+   "duration": 1.4,
+   "params": {
+    "facing_deg": 0
+   }
+  },
+  {
+   "character": "shadow",
+   "action": "surprised",
+   "start": 1.4,
+   "duration": 1.2,
+   "params": {
+    "facing_deg": 0
+   }
+  },
+  {
+   "character": "shadow",
+   "action": "wave",
+   "start": 2.6,
+   "duration": 1.6,
+   "params": {
+    "facing_deg": 0
+   }
+  },
+  {
+   "character": "shadow",
+   "action": "jump",
+   "start": 4.2,
+   "duration": 1.0,
+   "params": {
+    "facing_deg": 0,
+    "height": 0.65
+   }
+  },
+  {
+   "character": "shadow",
+   "action": "dance",
+   "start": 5.2,
+   "duration": 1.8,
+   "params": {
+    "facing_deg": 0,
+    "spin_deg": -360
+   }
+  }
+ ]
+}

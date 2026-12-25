@@ -186,3 +186,30 @@ git push -u origin master
 ## v8.1 bright fix
 - No fade-from-black by default (first frame/thumbnail was black on phone); opt in `"transition":"fade"`.
 - `best` grade brightened: lifted shadows, no vignette. Explicit BT.709 limited-range color tags + faststart for phone players. CLI prints BRIGHTNESS YAVG guard for first/mid frame.
+
+## v9 — face / hands / full body / background: pixels + animation greatly improved
+- **Face pixels**: 2048px expression textures drawn at 4096 and downscaled
+  (`tools/make_face_textures.py`, rerun to regenerate `assets/face_*.png` +
+  `assets/eyes_*.png`): iris radial gradient, sclera, lashes, teeth/tongue,
+  soft blush, freckles. **Separate eyes layer** — smooth blink + eye-look
+  animate only the eyes, the whole face never squashes. Viseme lip-sync:
+  mouth width/height per sound (a/o/e/i/u/m/b/p), brow follow.
+- **Hand pixels/animation**: real hand = 4 fingers + thumb, **2 segments each**
+  with knuckle spheres and nails, wrist joint. Distal segment lags proximal,
+  fingers spread/wiggle in wave/spread, live micro-motion always.
+- **Full body**: ankle + foot joints with heel-toe roll in walk/run, pointed
+  toes in jump, toe taps in dance; pelvis/shoulder counter-rotation, head
+  stabilisation, wrist lag; idle breathing/weight-shift. Smoother geometry:
+  32x22 spheres, 3-segment bevels.
+- **Background pixels/animation**: birds fly past the window (wing flap),
+  clock second hand, toast pops, hanging pans sway, 14 dust motes, fridge
+  magnets, extra window muntins, tile grout lines (plus v7 clouds/pendants/
+  curtains/plant/steam/clock hands).
+- **Sharper render**: new `--quality sharp` = 450x800 native + 2x TAA +
+  contact shadows (540x960/4-sample/blur measured too slow on this CPU), fast materials (CPU-feasible), upscale
+  1080x1920, CAS 0.45. Native 24fps, no interpolation tearing, bright
+  `best` grade, no fade-from-black (v8.1 rules kept).
+- QA counts v9 joints: 45 inserts / 135 channel keys per sampled frame
+  (incl. 10 fingertip segments + 2 feet).
+- Sample: `examples/test_v9.json` -> `output/test_v9.mp4`
+  (run -> wave close-up -> talk -> jump -> dance).

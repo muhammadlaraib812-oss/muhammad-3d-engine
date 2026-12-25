@@ -29,21 +29,23 @@ def key(obj,frame,rot=None,loc=None,scale=None):
 ACTION_EXPR={'dance':'happy','hug':'happy','surprised':'surprise','sleep':'sleep',
              'eat':'happy','wave':'happy','jump':'happy'}
 ACTION_HAND={'eat':'grip','drink':'grip','pickup':'grip','throw':'grip','point':'point',
-             'wave':'spread','dance':'spread','surprised':'spread','sleep':'open','hug':'open'}
+             'wave':'wave','dance':'spread','surprised':'spread','sleep':'open','hug':'open'}
 ACTION_PARTICLES={'dance':'sparkles','hug':'hearts','surprised':'sparkles','sleep':'zzz'}
 ACTION_PROP={'eat':'apple','drink':'cup','pickup':'ball','throw':'ball'}
-HAND_POSES={  # finger curl x-rot per finger (index,mid,ring,thumb)
- 'open':(0.1,0.1,0.1,0.2),'fist':(1.9,2.0,2.0,1.2),'point':(0.0,1.9,2.0,1.4),
- 'grip':(1.45,1.55,1.6,0.9),'spread':(-0.25,-0.3,-0.25,0.0)}
+HAND_POSES={  # v9 curl per finger (index,middle,ring,pinky,thumb)
+ 'open':(0.12,0.10,0.12,0.16,0.25),'fist':(1.85,1.95,2.0,2.05,1.25),
+ 'point':(0.0,1.9,2.0,2.05,1.45),'grip':(1.4,1.5,1.58,1.65,0.95),
+ 'spread':(-0.28,-0.32,-0.28,-0.22,0.0),'wave':(-0.15,-0.2,-0.15,-0.1,0.1)}
 def _set_expression(J,expr,frame):
     faces=J.get('_faces',{})
     if J.get('_shadow'):
         s={'sleep':(.05,.02,.03),'surprise':(.085,.04,.13)}.get(expr,(.055,.03,.085))
         for e in faces.get('eyes',[]): key(e,frame,scale=s)
         return
-    for name,plane in faces.items():
-        s=0.34 if name==expr else 0.001
-        key(plane,frame,scale=(s,s,1))
+    for store in (faces,J.get('_eyes',{})):  # v9 base + eyes layers
+        for name,plane in store.items():
+            s=0.34 if name==expr else 0.001
+            key(plane,frame,scale=(s,s,1))
 def _set_props(J,show,frame):
     for k,o in J.get('_props',{}).items():
         if k=='throw_ball': continue
@@ -51,13 +53,15 @@ def _set_props(J,show,frame):
         # apple/ball were built at unit scale via sphere scale; restore via stored base
         base={'apple':(.11,.11,.11),'ball':(.14,.14,.14),'cup':(1,1,1)}[k]
         key(o,frame,scale=tuple(b*s/ (1 if k=='cup' else 1) if s==1 else 0.001 for b in base) if s==1 else (0.001,0.001,0.001))
+VISEMES={'a':(0.85,1.0),'o':(0.45,0.9),'e':(1.15,0.45),'i':(1.25,0.3),
+         'u':(0.4,0.65),'m':(0.9,0.05),'b':(0.9,0.05),'p':(0.9,0.05)}
 def _mouth_open(text,u,t):
-    """Lip-sync basics: openness from dialogue vowels, else chew/talk envelope."""
+    return _viseme(text,u,t)[1]
+def _viseme(text,u,t):  # v9 (width,height) per sound, smoothed by caller phase
     if text:
-        i=min(len(text)-1,int(u*len(text)))
-        ch=text[i].lower()
-        return {'a':1.0,'o':0.85,'e':0.6,'i':0.45,'u':0.7}.get(ch,0.12 if ch.isalpha() else 0.0)
-    return 0.55+0.45*math.sin(t*14)
+        i=min(len(text)-1,int(u*len(text))); ch=text[i].lower()
+        return VISEMES.get(ch,(0.95,0.18 if ch.isalpha() else 0.03))
+    return (0.95,0.55+0.45*math.sin(t*14))
 def apply(J,action,f0,f1,p,fps,P=None):
     amp=p.get('amplitude',1.0); speed=p.get('speed',1.0); step=max(1,int(p.get('keyframe_step',1)))  # v8 fluid every frame
     start=J['root'].location.copy()
@@ -112,7 +116,7 @@ def apply(J,action,f0,f1,p,fps,P=None):
         bob=0; lean=0; root_rx=0; spin=0
         arm_l=arm_r=fore_l=fore_r=leg_l=leg_r=shin_l=shin_r=head=0.0
         arm_lz=arm_rz=0.12; torso_z=0; torso_y=0; head_x=0
-        hand_lx=hand_rx=0.0
+        hand_lx=hand_rx=0.0; foot_l=foot_r=0.0; hand_lz=hand_rz=0.0
         if action in ('walk','run'):
             ph=2*math.pi*cycles*prog if cycles else 2*math.pi*(1.6 if action=='walk' else 2.6)*speed*t
             env=min(1.0,min(u,1-u)*6+0.15)
@@ -125,12 +129,16 @@ def apply(J,action,f0,f1,p,fps,P=None):
             fore_r=-0.35*amp-0.18*math.sin(ph+math.pi-0.7)*amp*env
             bob=abs(math.sin(ph))*(0.035 if action=='walk' else 0.08)*amp*env
             squash=(0.05 if action=='walk' else 0.10)*math.sin(ph*2)*amp*env
-            lean=0.08 if action=='walk' else 0.22; torso_z=0.06*math.sin(ph)*amp; torso_y=0.08*math.sin(ph)*amp
+            lean=0.08 if action=='walk' else 0.22
+            torso_z=0.07*math.sin(ph)*amp; torso_y=-0.16*math.sin(ph)*amp  # v9 pelvis/shoulder counter-rotation
+            head=0.10*math.sin(ph)*amp  # head stabilises against torso twist
+            foot_l=0.55*math.sin(ph-1.15)*amp*env; foot_r=0.55*math.sin(ph+math.pi-1.15)*amp*env  # heel-toe roll
+            hand_lx=0.35*math.sin(ph-1.0)*amp*env; hand_rx=0.35*math.sin(ph+math.pi-1.0)*amp*env  # wrist lag
         elif action=='wave':  # v7 arm raises with overshoot, settles into wave
             raise_e=ease_out_back(clamp01(u/0.28))
             arm_r=-2.7*raise_e; arm_rz=0.3*raise_e
             fore_r=(-0.4+0.55*amp*math.sin(ph*2.2))*raise_e; head=0.12*math.sin(ph*2.2)*raise_e
-            hand_rx=0.5*math.sin(ph*2.2+0.6)*raise_e; bob=0.02*abs(math.sin(ph*2.2))
+            hand_rx=0.45*math.sin(ph*2.2+0.6)*raise_e; hand_rz=0.55*math.sin(ph*2.2)*raise_e; bob=0.02*abs(math.sin(ph*2.2))
             squash=0.05*math.sin(ph*2.2)
         elif action=='point':
             arm_r=-1.5*amp; fore_r=0; head=-0.15; lean=0.12
@@ -148,6 +156,7 @@ def apply(J,action,f0,f1,p,fps,P=None):
             arm_l=arm_r=0.75*antic-2.6*air-0.5*land
             leg_l=-0.65*antic+0.5*air-0.55*land; leg_r=-0.65*antic-0.3*air-0.55*land
             shin_l=shin_r=0.85*antic-0.6*air+0.9*land; lean=0.30*antic-0.08*air+0.22*land
+            foot_l=foot_r=-0.35*antic+0.85*air-0.45*land  # v9 pointed toes airborne
         elif action in ('sit','stand'):
             e=u*u*(3-2*u); s_amt=e if action=='sit' else 1-e
             antic=math.sin(math.pi*min(1,u*2))*0.18*(1-s_amt if action=='sit' else s_amt)
@@ -190,7 +199,9 @@ def apply(J,action,f0,f1,p,fps,P=None):
             torso_z=0.22*math.sin(beat); torso_y=0.4*math.sin(beat*0.5)
             head=0.18*math.sin(beat-0.45)  # v7 head follow-through lag
             spin=p.get('spin_deg',180)*ease_in_out_cubic(u)
-            hand_lx=hand_rx=0.6*math.sin(beat*2)
+            hand_lx=0.6*math.sin(beat*2); hand_rx=0.6*math.sin(beat*2+0.7)
+            hand_lz=0.4*math.sin(beat*2+0.4); hand_rz=0.4*math.sin(beat*2+1.1)
+            foot_l=0.45*max(0,math.sin(beat)); foot_r=0.45*max(0,math.sin(beat+math.pi))  # toe taps
         elif action=='sleep':  # lie back, breathe slow, arms rest
             e=ease
             root_rx=-1.42*e; loc[2]=start.z-0.18*e; loc[1]=start.y+0.30*e
@@ -209,8 +220,10 @@ def apply(J,action,f0,f1,p,fps,P=None):
             arm_l=-0.5+0.3*math.sin(ph*1.8+math.pi); fore_l=-0.7
             head=0.09*math.sin(ph*1.8); head_x=0.07*math.sin(ph*2.6); bob=0.02*abs(math.sin(ph*1.8))
             lean=0.08
-        else: # idle breathing
-            bob=0.015*math.sin(ph); arm_l=arm_r=0.05*math.sin(ph); head=0.05*math.sin(ph*0.7)
+        else: # idle: breathing, weight shift, micro head/hand life (v9)
+            bob=0.018*math.sin(ph); arm_l=0.06*math.sin(ph); arm_r=0.06*math.sin(ph+0.4)
+            fore_l=fore_r=-0.12+0.04*math.sin(ph); head=0.06*math.sin(ph*0.7)
+            torso_z=0.035*math.sin(ph*0.5); hand_lx=hand_rx=0.08*math.sin(ph-0.8)
         loc[2]+=bob
         # secondary motion: lagged sine (hair/hem/scarf follow body with delay)
         energy={'dance':1.0,'run':0.9,'jump':0.9,'surprised':0.9,'walk':0.55,
@@ -223,11 +236,14 @@ def apply(J,action,f0,f1,p,fps,P=None):
         key(J['torso'],f,rot=(lean,torso_y,torso_z)); key(J['head'],f,rot=(head_x,0,head))
         key(J['arm_l'],f,rot=(arm_l,0,arm_lz)); key(J['arm_r'],f,rot=(arm_r,0,-arm_rz))
         key(J['fore_l'],f,rot=(fore_l,0,0)); key(J['fore_r'],f,rot=(fore_r,0,0))
-        key(J['hand_l'],f,rot=(hand_lx,0,0)); key(J['hand_r'],f,rot=(hand_rx,0,0))
-        for side in ('l','r'):
-            for fi in range(4):
-                wiggle=0.12*math.sin(ph*2.2+fi) if hand_pose=='spread' else 0
-                key(J[f'finger_{side}{fi}'],f,rot=(curls[fi]+wiggle,0,0))
+        key(J['hand_l'],f,rot=(hand_lx,0,hand_lz)); key(J['hand_r'],f,rot=(hand_rx,0,hand_rz))
+        key(J['foot_l'],f,rot=(foot_l,0,0)); key(J['foot_r'],f,rot=(foot_r,0,0))
+        for side in ('l','r'):  # v9 two-segment fingers, distal lags proximal
+            for fi in range(5):
+                live=0.10*math.sin(ph*2.2+fi*0.9) if hand_pose in ('spread','wave') else 0.035*math.sin(ph*1.4+fi)
+                spread_z=(fi-1.5)*0.16 if hand_pose in ('spread','wave') and fi<4 else 0
+                key(J[f'finger_{side}{fi}'],f,rot=(curls[fi]+live,0,spread_z))
+                key(J[f'fingertip_{side}{fi}'],f,rot=(curls[fi]*0.78+0.08*math.sin(ph*2.2+fi*0.9-0.7),0,0))
         key(J['leg_l'],f,rot=(leg_l,0,0)); key(J['leg_r'],f,rot=(leg_r,0,0))
         key(J['shin_l'],f,rot=(shin_l,0,0)); key(J['shin_r'],f,rot=(shin_r,0,0))
         for i in range(3):
@@ -239,16 +255,18 @@ def apply(J,action,f0,f1,p,fps,P=None):
         key(J['brow_l'],f,rot=(brow_raise,0,-brow_raise*0.4))
         key(J['brow_r'],f,rot=(brow_raise,0,brow_raise*0.4))
         if talk or action in ('eat','drink','surprised'):
-            open_amt=_mouth_open(talk,u,t) if talk else (0.8 if action=='surprised' else _mouth_open(None,u,t)*0.7)
-            ms=max(0.05,open_amt)
-            key(J['mouth'],f,scale=(0.7+0.5*ms,1,ms))
+            vw,vh=_viseme(talk,u,t) if talk else (0.6,0.8) if action=='surprised' else _viseme(None,u,t)
+            key(J['mouth'],f,scale=(max(0.2,vw),1,max(0.05,vh*0.9)))  # v9 viseme shape
         else:
             key(J['mouth'],f,scale=(0.001,0.001,0.001))
         if J.get('_blob') is not None:  # v8 grounded contact shadow
             air=max(0.0,bob); bs=max(0.45,1.0-air*0.9)
             key(J['_blob'],f,loc=(0,0,0.02-bob),scale=(.52*bs,.40*bs,.02))
-        if not J.get('_shadow'):  # v8 blink every ~3.2s, 0.12s
-            bt=(f/fps)%3.2; blink=0.12 if bt<0.12 and expr in ('smile','happy') else 1.0
-            for nm,pl in J.get('_faces',{}).items():
-                if nm==expr: key(pl,f,scale=(0.34,0.34*blink,1))
+        if not J.get('_shadow'):  # v9 smooth blink + eye-look, EYES layer only
+            bt=((f/fps)+ (0.7 if J.get('_name')=='shadow' else 0))%3.4
+            blink=1.0-0.92*math.sin(math.pi*bt/0.22) if bt<0.22 and expr in ('smile','surprise') else 1.0
+            look_x=0.018*math.sin(t*0.9)+ (0.03 if action=='point' else 0)
+            look_z=0.012*math.sin(t*1.3+1.0)+ (0.02 if action=='surprised' else 0)
+            for nm,pl in J.get('_eyes',{}).items():
+                if nm==expr: key(pl,f,loc=(look_x,-0.376,0.32+look_z),scale=(0.34,0.34*max(0.08,blink),1))
     if move: J['root'].location=tuple(move)

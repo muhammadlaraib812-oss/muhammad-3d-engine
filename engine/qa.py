@@ -9,17 +9,20 @@ cli.py merges both into one report so planned vs actual can be compared.
 import json, os
 JOINTS = ['root', 'torso', 'head', 'arm_l', 'arm_r', 'fore_l', 'fore_r',
           'hand_l', 'hand_r', 'leg_l', 'leg_r', 'shin_l', 'shin_r',
-          'finger_l0', 'finger_l1', 'finger_l2', 'finger_l3',
-          'finger_r0', 'finger_r1', 'finger_r2', 'finger_r3',
+          'finger_l0', 'finger_l1', 'finger_l2', 'finger_l3', 'finger_l4',
+          'finger_r0', 'finger_r1', 'finger_r2', 'finger_r3', 'finger_r4',
+          'fingertip_l0', 'fingertip_l1', 'fingertip_l2', 'fingertip_l3', 'fingertip_l4',
+          'fingertip_r0', 'fingertip_r1', 'fingertip_r2', 'fingertip_r3', 'fingertip_r4',
+          'foot_l', 'foot_r',
           'hair_0', 'hair_1', 'hair_2', 'hem', 'scarf',
           'brow_l', 'brow_r', 'mouth']
 ACTIONS = {'idle', 'walk', 'run', 'wave', 'point', 'dodge', 'hug', 'jump', 'sit', 'stand',
            'eat', 'drink', 'pickup', 'throw', 'dance', 'sleep', 'surprised', 'talk'}
-# v7 per sampled frame: root location+rotation+scale/squash (3 inserts),
-# other 28 joints 1 insert each (mouth = scale) = 31 inserts x 3 = 93 keys.
+# v9 per sampled frame: root 3 inserts + other 42 joints (incl. 10 fingertip
+# segments + 2 feet) = 45 inserts x 3 = 135 channel keys.
 # Expression/prop/particle/camera/background keys are extra in Blender actuals.
-INSERTS_PER_FRAME = 31
-CHANNEL_KEYS_PER_FRAME = 93
+INSERTS_PER_FRAME = 45
+CHANNEL_KEYS_PER_FRAME = 135
 
 def analyze(tl, fps=12):
     chars = {c['name'] for c in tl.get('characters', [])}
@@ -30,7 +33,7 @@ def analyze(tl, fps=12):
     for i, step in enumerate(tl.get('steps', [])):
         char, action = step.get('character'), step.get('action')
         p = step.get('params', {}) or {}
-        kstep = max(1, int(p.get('keyframe_step', 2)))
+        kstep = max(1, int(p.get('keyframe_step', 1)))  # v9 every frame
         f0 = int(step['start'] * fps) + 1
         f1 = int((step['start'] + step['duration']) * fps)
         sampled = len(range(f0, f1 + 1, kstep))

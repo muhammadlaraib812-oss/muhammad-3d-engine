@@ -8,7 +8,7 @@ def cyl(name,loc,r,depth,material,rot=(0,0,0)):
     o=bpy.context.object; o.name=name; bpy.ops.object.shade_smooth(); o.data.materials.append(material); return o
 def build_scene(preset,P):
     A={'preset':preset,'clouds':[],'pendants':[],'curtains':[],'leaves':[],
-       'trees':[],'steam':[],'dust':[],'falling_leaves':[]}
+       'trees':[],'steam':[],'dust':[],'falling_leaves':[],'birds':[],'pans':[]}  # v9
     if preset=='street':
         box('ground',(0,2,-0.05),(14,12,.05),P['grass'],bevel=0)  # v5 wide: no edge/grey band
         box('skyback',(0,9,5),(16,.1,6),P['house'],bevel=0)
@@ -151,9 +151,34 @@ def build_scene(preset,P):
         box('art2frame',(3.35,3.05,3.2),(.55,.05,.7),P['wood'],bevel=.02)
         box('art2',(3.35,3.0,3.2),(.44,.04,.58),P['sky'],bevel=.01)
         sphere('art2hill',(3.35,2.96,3.05),(.30,.04,.22),P['green'])
-        for i in range(8):  # v7 dust motes in window light
-            A['dust'].append(sphere(f'bg_dust{i}',(0.4+i*0.28,1.4-(i%3)*0.5,2.0+(i%4)*0.35),
-                                    (.022,.022,.022),P['yellow']))
+        for i in range(14):  # v9 more dust motes in window light
+            A['dust'].append(sphere(f'bg_dust{i}',(0.2+i*0.20,1.4-(i%3)*0.5,1.8+(i%5)*0.35),
+                                    (.020,.020,.020),P['yellow']))
+        # v9 background pixels + life: birds outside window, second hand,
+        # toast pop, swaying pans, fridge magnets, extra window muntins
+        for i in range(2):
+            bd=empty(f'bg_bird{i}',(0.9+i*0.8,2.93,3.45-i*0.35))
+            sphere(f'birdbody{i}',(0,0,0),(.11,.03,.07),P['road'],bd)
+            sphere(f'birdhead{i}',(0.11,0,0.05),(.055,.03,.055),P['road'],bd)
+            for sx in (-1,1):
+                w=box(f'birdwing{i}{sx}',(sx*0.16,0,0.03),(.15,.02,.05),P['road'],bd,bevel=.01)
+                w.rotation_euler=(0,0,sx*0.5)
+            A['birds'].append(bd)
+        shp=empty('bg_clock_second',(0.1,2.97,3.9))
+        box('clockhand_second',(0,0,0.13),(.014,.015,.13),P['teal'],shp,bevel=0)
+        A['clock_second']=shp
+        A['toast']=bpy.data.objects.get('toast')
+        for i,px in enumerate((-3.2,-2.75,-2.3)):  # pan pivots for sway
+            pp=empty(f'bg_pan{i}',(px,3.0,2.62))
+            for nm in (f'pan{i}',f'panhandle{i}'):
+                o=bpy.data.objects.get(nm)
+                if o: o.parent=pp; o.location=(0,0,-0.47 if nm.startswith('pan') and 'handle' not in nm else -0.14)
+            A['pans'].append(pp)
+        for i,(mx,mz,mc) in enumerate(((2.85,1.85,'red'),(3.05,1.70,'yellow'),(3.30,1.88,'teal'),(3.15,1.45,'pink'))):
+            sphere(f'magnet{i}',(mx,1.95,mz),(.05,.02,.05),P[mc])
+        for dx in (-0.55,0.55): box('muntin_v',(1.7+dx,2.92,2.75),(.03,.05,1.0),P['white'],bevel=0)
+        for dz in (-0.5,0.5): box('muntin_h',(1.7,2.92,2.75+dz),(1.1,.05,.03),P['white'],bevel=0)
+        for i in range(7): box(f'tilegrount{i}',(-3.5+i*1.05,3.07,1.45),(.025,.045,.32),P['white'],bevel=0)
         return A
 def camera(name='Camera'):
     bpy.ops.object.camera_add(location=(0,-7,2.2)); c=bpy.context.object; c.name=name

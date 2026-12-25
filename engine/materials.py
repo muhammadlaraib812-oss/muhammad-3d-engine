@@ -53,7 +53,7 @@ def mat(name, rgb, rough=.6, alpha=1.0, emit=0.0, tex=None,
         t = nt.nodes.new('ShaderNodeTexImage')
         t.image = bpy.data.images.load(os.path.join(ASSETS, tex))
         t.interpolation = 'Smart'  # v5 crisper face/shirt textures
-        if tex.startswith('face_'):
+        if tex.startswith(('face_','eyes_')):  # v9 eye layer alpha
             m.surface_render_method = 'DITHERED'
             nt.links.new(t.outputs['Alpha'], b.inputs['Alpha'])
         nt.links.new(t.outputs['Color'], b.inputs['Base Color'])

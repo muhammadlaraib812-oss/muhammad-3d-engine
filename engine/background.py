@@ -69,6 +69,18 @@ def animate(A, duration, fps, opts=None):
             key(lf, f, loc=(-4 + i * 0.85 + 0.45 * math.sin(t * 1.8 + i * 2.0),
                             1.6 - 0.4 * u, 2.7 - 2.55 * u),
                 rot=(t * (1.5 + i * 0.2), t * 1.1, i)); keys += 1
+        for i, bd in enumerate(A.get('birds', [])):  # v9 birds fly past window, wings flap
+            u = ((t * (0.14 + i * 0.03)) + i * 0.45) % 1.0
+            key(bd, f, loc=(0.55 + 2.3 * u, 2.93, 3.5 - i * 0.4 + 0.16 * math.sin(t * 3.1 + i * 2)),
+                rot=(0, 0, 0.22 * math.sin(t * 11 + i * 2))); keys += 1
+        if A.get('clock_second') is not None:  # v9 second hand sweeps
+            key(A['clock_second'], f, rot=(0, -2 * math.pi * t / 6.0, 0)); keys += 1
+        if A.get('toast') is not None:  # v9 toast pops up and settles, loop
+            u = (t * 0.22) % 1.0
+            pop = math.sin(math.pi * min(1, u * 2.2)) if u < 0.45 else 0
+            key(A['toast'], f, loc=(0.55, 2.5, 1.42 + 0.16 * pop)); keys += 1
+        for i, pp in enumerate(A.get('pans', [])):  # v9 hanging pans sway
+            key(pp, f, rot=(0.05 * math.sin(t * 1.6 + i * 1.3), 0, 0.07 * math.sin(t * 1.25 + i * 2.1))); keys += 1
         car = A.get('car')
         if car is not None:  # drive across road, loop with pause off-screen
             u = (t * 0.11) % 1.0

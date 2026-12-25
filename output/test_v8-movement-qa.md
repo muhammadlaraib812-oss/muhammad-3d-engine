@@ -1,4 +1,4 @@
-# Movement QA — v8 best in everything: face, environment, shadows, camera dolly/close-up, transitions, music
+# Movement QA — v8.1 bright fix: no fade-from-black, bright best grade, bt709 tags
 
 Scene `kitchen` · 6s @ 24fps = 144 frames · characters: milo, shadow
 

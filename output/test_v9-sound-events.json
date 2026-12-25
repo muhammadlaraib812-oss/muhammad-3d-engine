@@ -1,0 +1,128 @@
+[
+ {
+  "time": 0.28,
+  "cue": "step",
+  "character": "milo",
+  "action": "run"
+ },
+ {
+  "time": 0.7,
+  "cue": "step",
+  "character": "milo",
+  "action": "run"
+ },
+ {
+  "time": 1.12,
+  "cue": "step",
+  "character": "milo",
+  "action": "run"
+ },
+ {
+  "time": 1.46,
+  "cue": "pop",
+  "character": "shadow",
+  "action": "surprised"
+ },
+ {
+  "time": 1.52,
+  "cue": "sparkle",
+  "character": "milo",
+  "action": "wave"
+ },
+ {
+  "time": 2.76,
+  "cue": "blip",
+  "character": "milo",
+  "action": "talk"
+ },
+ {
+  "time": 2.76,
+  "cue": "sparkle",
+  "character": "shadow",
+  "action": "wave"
+ },
+ {
+  "time": 3.32,
+  "cue": "blip",
+  "character": "milo",
+  "action": "talk"
+ },
+ {
+  "time": 3.88,
+  "cue": "blip",
+  "character": "milo",
+  "action": "talk"
+ },
+ {
+  "time": 4.3,
+  "cue": "boing",
+  "character": "milo",
+  "action": "jump"
+ },
+ {
+  "time": 4.3,
+  "cue": "boing",
+  "character": "shadow",
+  "action": "jump"
+ },
+ {
+  "time": 5.15,
+  "cue": "thud",
+  "character": "milo",
+  "action": "jump"
+ },
+ {
+  "time": 5.15,
+  "cue": "thud",
+  "character": "shadow",
+  "action": "jump"
+ },
+ {
+  "time": 5.2,
+  "cue": "beat",
+  "character": "milo",
+  "action": "dance"
+ },
+ {
+  "time": 5.2,
+  "cue": "beat",
+  "character": "shadow",
+  "action": "dance"
+ },
+ {
+  "time": 5.65,
+  "cue": "beat",
+  "character": "milo",
+  "action": "dance"
+ },
+ {
+  "time": 5.65,
+  "cue": "beat",
+  "character": "shadow",
+  "action": "dance"
+ },
+ {
+  "time": 6.1,
+  "cue": "beat",
+  "character": "milo",
+  "action": "dance"
+ },
+ {
+  "time": 6.1,
+  "cue": "beat",
+  "character": "shadow",
+  "action": "dance"
+ },
+ {
+  "time": 6.55,
+  "cue": "beat",
+  "character": "milo",
+  "action": "dance"
+ },
+ {
+  "time": 6.55,
+  "cue": "beat",
+  "character": "shadow",
+  "action": "dance"
+ }
+]

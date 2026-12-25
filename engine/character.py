@@ -11,12 +11,12 @@ def empty(name,loc,parent=None):
 def box(name,loc,scale,material,parent=None,bevel=.03):
     bpy.ops.mesh.primitive_cube_add(location=loc); o=bpy.context.object; o.name=name; o.scale=scale
     if bevel:
-        m=o.modifiers.new('bev','BEVEL'); m.width=bevel; m.segments=2
+        m=o.modifiers.new('bev','BEVEL'); m.width=bevel; m.segments=2  # v9: 3-seg bevel on 300+ boxes stalled software-GL
     o.data.materials.append(material)
     if parent:o.parent=parent
     return o
 def sphere(name,loc,scale,material,parent=None):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=20,ring_count=14,location=loc)  # v4 faster
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=16,location=loc)  # v9 smoother than v8 20x14, CPU-safe  # v9 smoother spheres
     o=bpy.context.object; o.name=name; o.scale=scale; bpy.ops.object.shade_smooth()
     o.data.materials.append(material)
     if parent:o.parent=parent
@@ -52,7 +52,7 @@ def build_character(name,P,shadow=False,loc=(0,0,0)):
     for sx in (-1,1):
         sphere(name+'_ear',(sx*0.36,0,0.30),(.06,.08,.10),skin,head)
         if not shadow:
-            sphere(name+'_cheek',(sx*0.26,-0.345,0.18),(.09,.04,.07),P['pink'],head)
+            pass  # v9 no 3D cheek spheres (double-cheek with texture blush)
     box(name+'_haircap',(0,0.04,0.66),(.40,.37,.16),hair,head,.08)
     if not shadow: box(name+'_hairshine',(-0.14,-0.18,0.76),(.16,.16,.05),P['yellow'],head,.03)
     box(name+'_fringe',(0,-0.26,0.58),(.34,.10,.12),hair,head,.05)
@@ -76,22 +76,23 @@ def build_character(name,P,shadow=False,loc=(0,0,0)):
     mouth.scale=(0.001,0.001,0.001)
     joints['mouth']=mouth
     # expression face planes (switch by scale keyframes in movements.py)
-    faces={}
+    faces={}; eyes={}
     if not shadow:
         from .materials import mat
-        for expr in EXPRESSIONS:
-            face=mat(f'{name}_face_{expr}',(1,1,1),.6,tex=f'face_{expr}.png',bump=0)
-            bpy.ops.mesh.primitive_plane_add(location=(0,-0.368,0.32),  # v8 in front of bigger skull
-                rotation=(math.radians(90),0,math.radians(180)))
-            f=bpy.context.object; f.name=f'{name}_face_{expr}'
-            s=0.34 if expr=='smile' else 0.001
-            f.scale=(s,s,1); f.data.materials.append(face); f.parent=head
-            faces[expr]=f
+        for expr in EXPRESSIONS:  # v9 separate 2048px base + eyes layers (blink = eyes only)
+            for layer,y,store in (('face',-0.368,faces),('eyes',-0.376,eyes)):
+                m=mat(f'{name}_{layer}_{expr}',(1,1,1),.6,tex=f'{layer}_{expr}.png',bump=0)
+                bpy.ops.mesh.primitive_plane_add(location=(0,y,0.32),
+                    rotation=(math.radians(90),0,math.radians(180)))
+                f=bpy.context.object; f.name=f'{name}_{layer}_{expr}'
+                s=0.34 if expr=='smile' else 0.001
+                f.scale=(s,s,1); f.data.materials.append(m); f.parent=head
+                store[expr]=f
     else:  # shadow: glowing eyes, expression via eye scale
         for sx in (-1,1):
             e=sphere(name+'_eye',(sx*0.15,-0.33,0.38),(.055,.03,.085),P['yellow'],head)
             faces.setdefault('eyes',[]).append(e)
-    joints['_faces']=faces
+    joints['_faces']=faces; joints['_eyes']=eyes
     for side,sx in (('l',-1),('r',1)):
         sphere(f'{name}_shoulder_{side}',(sx*0.40,0,0.52),(.13,.13,.13),shirt,torso)
         sh=empty(f'{name}_arm_{side}',(sx*0.42,0,0.52),torso)
@@ -101,24 +102,35 @@ def build_character(name,P,shadow=False,loc=(0,0,0)):
         box(f'{name}_forearm_{side}',(0,0,-0.17),(.095,.095,.21),skin,el,.05)
         box(f'{name}_cuffarm_{side}',(0,0,-0.05),(.115,.115,.07),P['teal'] if not shadow else shirt,el,.03)  # v8 sleeve cuff
         hand=empty(f'{name}_hand_{side}',(0,0,-0.38),el)
-        sphere(f'{name}_palm_{side}',(0,0,-0.03),(.105,.07,.11),skin,hand)
-        for fi,fx in enumerate((-0.07,0.0,0.07)):  # 3 fingers per hand
-            fg=empty(f'{name}_finger_{side}{fi}',(fx,-0.01,-0.12),hand)
-            box(f'{name}_fingermesh_{side}{fi}',(0,0,-0.055),(.032,.032,.065),skin,fg,.015)
-            joints[f'finger_{side}{fi}']=fg
-        thumb=empty(f'{name}_finger_{side}3',(-sx*0.10,-0.03,-0.05),hand)
-        box(f'{name}_thumbmesh_{side}',(0,0,-0.045),(.035,.035,.055),skin,thumb,.015)
-        joints[f'finger_{side}3']=thumb
+        sphere(f'{name}_wrist_{side}',(0,0,0.01),(.085,.075,.085),skin,hand)  # v9 wrist joint
+        sphere(f'{name}_palm_{side}',(0,0,-0.05),(.115,.065,.115),skin,hand)
+        # v9 real hand: 4 fingers + thumb, each 2 segments + knuckle + nail
+        for fi,(fx,flen) in enumerate(((-0.082,.105),(-0.028,.125),(0.028,.115),(0.082,.09))):
+            fg=empty(f'{name}_finger_{side}{fi}',(fx,-0.01,-0.14),hand)
+            sphere(f'{name}_knuckle_{side}{fi}',(0,0,0),(.034,.034,.034),skin,fg)
+            box(f'{name}_fingermesh_{side}{fi}',(0,0,-flen/2),(.030,.030,flen/2),skin,fg,.014)
+            tip=empty(f'{name}_fingertip_{side}{fi}',(0,0,-flen),fg)
+            box(f'{name}_tipmesh_{side}{fi}',(0,0,-0.038),(.027,.027,.042),skin,tip,.013)
+            box(f'{name}_nail_{side}{fi}',(0,-0.028,-0.055),(.022,.008,.030),P['pink'] if not shadow else skin,tip,.006)
+            joints[f'finger_{side}{fi}']=fg; joints[f'fingertip_{side}{fi}']=tip
+        thumb=empty(f'{name}_finger_{side}4',(-sx*0.105,-0.035,-0.06),hand)
+        box(f'{name}_thumbmesh_{side}',(0,0,-0.05),(.034,.034,.055),skin,thumb,.015)
+        ttip=empty(f'{name}_fingertip_{side}4',(0,0,-0.10),thumb)
+        box(f'{name}_thumbtip_{side}',(0,0,-0.035),(.030,.030,.040),skin,ttip,.014)
+        box(f'{name}_thumbnail_{side}',(0,-0.030,-0.05),(.024,.008,.028),P['pink'] if not shadow else skin,ttip,.006)
+        joints[f'finger_{side}4']=thumb; joints[f'fingertip_{side}4']=ttip
         joints[f'hand_{side}']=hand
         hip=empty(f'{name}_leg_{side}',(sx*0.18,0,0.95),root)
         box(f'{name}_thigh_{side}',(0,0,-0.23),(.14,.14,.27),pants,hip,.05)
         knee=empty(f'{name}_shin_{side}',(0,0,-0.48),hip)
         sphere(f'{name}_knee_{side}',(0,0,0),(.11,.11,.11),pants,knee)
         box(f'{name}_shinmesh_{side}',(0,0,-0.19),(.115,.115,.23),pants,knee,.05)
-        box(f'{name}_shoe_{side}',(0,-0.07,-0.43),(.13,.21,.08),P['shadow'] if shadow else P['shoe'],knee,.04)
-        box(f'{name}_sole_{side}',(0,-0.07,-0.50),(.135,.22,.025),P['white'] if not shadow else P['shadow'],knee,.01)
-        box(f'{name}_lace_{side}',(0,-0.16,-0.345),(.09,.10,.02),P['white'] if not shadow else P['shadow'],knee,.01)  # v8 laces
-        sphere(f'{name}_shoetoe_{side}',(0,-0.26,-0.44),(.12,.08,.07),P['white'] if not shadow else P['shadow'],knee)  # v6
+        sphere(f'{name}_ankle_{side}',(0,0,-0.42),(.09,.09,.09),skin,knee)  # v9 ankle joint
+        foot=empty(f'{name}_foot_{side}',(0,0,-0.42),knee); joints[f'foot_{side}']=foot
+        box(f'{name}_shoe_{side}',(0,-0.07,-0.01),(.13,.21,.08),P['shadow'] if shadow else P['shoe'],foot,.04)
+        box(f'{name}_sole_{side}',(0,-0.07,-0.08),(.135,.22,.025),P['white'] if not shadow else P['shadow'],foot,.01)
+        box(f'{name}_lace_{side}',(0,-0.16,0.075),(.09,.10,.02),P['white'] if not shadow else P['shadow'],foot,.01)
+        sphere(f'{name}_shoetoe_{side}',(0,-0.26,-0.02),(.12,.08,.07),P['white'] if not shadow else P['shadow'],foot)
         cyl_cuff=None
         box(f'{name}_cuff_{side}',(0,0,-0.34),(.125,.125,.06),P['teal'] if not shadow else P['shadow'],knee,.02)  # v6 pant cuff
         joints[f'arm_{side}']=sh; joints[f'fore_{side}']=el; joints[f'leg_{side}']=hip; joints[f'shin_{side}']=knee

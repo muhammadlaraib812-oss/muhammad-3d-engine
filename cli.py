@@ -17,7 +17,7 @@ import argparse, os, subprocess, sys, glob, json
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 BLENDER = os.path.expanduser('~/workspace/tools/blender/blender-softwaregl')
-RES = {'preview': (360, 640), 'fast': (320, 568), 'draft': (360, 640), 'balanced': (450, 800), 'movie': (540, 960), 'ultra': (720, 1280)}  # v5 clearer defaults
+RES = {'preview': (360, 640), 'fast': (320, 568), 'draft': (360, 640), 'balanced': (450, 800), 'movie': (540, 960), 'ultra': (720, 1280), 'sharp': (450, 800)}  # v9 sharp: 450x800 native pixels (540 measured too slow CPU), CPU-feasible
 # v7 cinematic color grading: teal shadows / orange highlights (blockbuster
 # teal-orange), warm golden-hour, plus the v5/v6 polished/movie/vivid looks.
 GRADES = {
@@ -36,9 +36,9 @@ GRADES = {
           "colorbalance=rs=0.08:gs=0.01:bs=-0.08:rm=0.05:bm=-0.04:rh=0.10:gh=0.03:bh=-0.10"),
  'vivid': 'eq=contrast=1.09:saturation=1.28',
  # v8.1 bright fix: lifted shadows, no vignette (dark corners read as 'black' on phone)
- 'best': ("curves=all='0/0.03 0.22/0.24 0.5/0.53 0.78/0.84 1/1',"
+ 'best': ("curves=all='0/0.02 0.22/0.21 0.5/0.52 0.78/0.83 1/1',"
           "colorbalance=rs=-0.08:gs=0.04:bs=0.11:rm=0.04:gm=0.01:bm=-0.02:rh=0.16:gh=0.05:bh=-0.13,"
-          "eq=contrast=1.06:saturation=1.22:brightness=0.02,vibrance=intensity=0.15"),
+          "eq=contrast=1.10:saturation=1.24:brightness=0.01,vibrance=intensity=0.15"),
  'none': ''}
 
 def cmd_qa(a):
@@ -66,7 +66,7 @@ def cmd_render(a):
     for f in glob.glob(frames + '/*.png'):
         os.remove(f)
     env = dict(os.environ, LD_LIBRARY_PATH=os.path.expanduser('~/workspace/tools/libs/usr/lib/x86_64-linux-gnu'))
-    if a.quality in ('preview', 'fast', 'draft'):
+    if a.quality in ('preview', 'fast', 'draft', 'sharp'):  # v9 sharp keeps fast materials
         env['ENGINE_FAST'] = '1'  # skip procedural noise nodes = much faster software-GL
     tl = json.load(open(a.timeline)); total = int(tl.get('duration', 6) * a.fps)
     base = ['xvfb-run', '-a', BLENDER, '-b', '--python', os.path.join(ROOT, 'engine', 'main.py'), '--',
@@ -96,8 +96,8 @@ def cmd_render(a):
     elif a.fps != 24:
         vf.append('fps=24')  # duplicate/drop only, never invent pixels
     vf.append(f'scale={w}:{h}:flags=lanczos+accurate_rnd+full_chroma_inp')
-    vf.append('setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709')
-    vf.append('cas=0.35')  # v6 gentler: heavy sharpen halos read as tearing on moving edges
+    # NOTE: no setparams range tag here - tagging full-range PNG frames as limited washed colors yellow; encoder bt709/tv tags below do proper conversion
+    vf.append('cas=0.45')  # v9 a touch more detail, still halo-safe
     if a.sharpen > 0:
         vf.append(f'unsharp=5:5:{a.sharpen}:5:5:0.0')
     if GRADES[a.grade]:

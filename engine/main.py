@@ -19,7 +19,8 @@ Q = {'preview': dict(samples=1, gtao=False, shadow_rays=1, shadow_steps=2, blur=
      'draft':    dict(samples=8, gtao=False, shadow_rays=2, shadow_steps=6, blur=True, denoise=False),  # v6
      'balanced': dict(samples=16, gtao=False, shadow_rays=2, shadow_steps=6, blur=True, denoise=False),  # v6 motion blur+AA, no tearing
      'movie':    dict(samples=32, gtao=True,  shadow_rays=3, shadow_steps=10, blur=True, denoise=True),  # v6 blur on
-     'ultra':    dict(samples=48, gtao=True,  shadow_rays=4, shadow_steps=12, blur=True,  denoise=True)}  # v5: TAA samples = anti-aliasing
+     'ultra':    dict(samples=48, gtao=True,  shadow_rays=4, shadow_steps=12, blur=True,  denoise=True),
+     'sharp':    dict(samples=2,  gtao=False, shadow_rays=1, shadow_steps=2, blur=False, denoise=False)}  # v9 450x800 + 2xTAA, contact shadows (blur/samples measured too slow)
 q = Q.get(QUALITY, Q['balanced'])
 os.makedirs(outdir, exist_ok=True)
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete()
@@ -28,7 +29,7 @@ dur = tl.get('duration', 6); sc.frame_start = 1; sc.frame_end = int(dur * FPS)
 CHUNK = (int(argv[7]), int(argv[8])) if len(argv) > 8 else None
 sc.render.engine = 'BLENDER_EEVEE_NEXT'
 sc.eevee.taa_render_samples = q['samples']
-sc.eevee.use_shadows = QUALITY!='preview'  # v6 preview speed
+sc.eevee.use_shadows = QUALITY not in ('preview','sharp')  # v9 sharp: contact blob shadows, ray shadows too slow
 for prop, val in (('use_gtao', q['gtao']), ('gtao_quality', 0.75), ('gtao_distance', 0.5),
                   ('shadow_ray_count', q['shadow_rays']), ('shadow_step_count', q['shadow_steps']),
                   ('shadow_resolution_scale', 1.0)):
@@ -42,12 +43,12 @@ if q['blur']:
     sc.render.motion_blur_shutter = 0.35  # v6 natural blur, hides strobing without smearing
 sc.render.resolution_x, sc.render.resolution_y = W, H; sc.render.resolution_percentage = 100
 # v4 faster render: persistent data, simplify, smaller shadow maps on fast/draft
-sc.render.use_persistent_data = True
+sc.render.use_persistent_data = False  # v9 persistent data ballooned RAM (2.2GB) and stalled frames
 try:
     sc.render.simplify_subdivision = 0
     shsz = '512' if QUALITY in ('fast','draft') else '2048' if QUALITY in ('movie','ultra') else '1024'
     sc.eevee.shadow_cube_size = shsz; sc.eevee.shadow_cascade_size = shsz
-    sc.eevee.use_taa_reprojection = True
+    sc.eevee.use_taa_reprojection = False  # v9 reprojection hung software-GL on fast run frames
 except Exception:
     pass
 sc.render.film_transparent = False
@@ -82,15 +83,17 @@ try:
     print('ENGINE_DENOISE_ON')
 except Exception as e:
     print('ENGINE_DENOISE_OFF', e)
-P = palette(); used_light = lighting(LIGHT)
-bg_refs = build_scene(tl.get('scene', 'kitchen'), P)
+print('ENGINE_STAGE palette', flush=True)
+P = palette(); used_light = lighting(LIGHT); print('ENGINE_STAGE lighting', flush=True)
+bg_refs = build_scene(tl.get('scene', 'kitchen'), P); print('ENGINE_STAGE scene', flush=True)
 from engine.background import animate as animate_background
 bg_keys = animate_background(bg_refs, dur, FPS, tl.get('background'))
-print('ENGINE_BG_KEYS', bg_keys)
+print('ENGINE_BG_KEYS', bg_keys, flush=True)
 chars = {}
 for c in tl['characters']:
     chars[c['name']] = build_character(c['name'], P, shadow=c.get('shadow', False),
                                        loc=tuple(c.get('start', [0, 0, 0])))
+print('ENGINE_STAGE chars', flush=True)
 for step in tl['steps']:
     J = chars[step['character']]
     f0 = int(step['start'] * FPS) + 1; f1 = int((step['start'] + step['duration']) * FPS)
@@ -161,7 +164,7 @@ qa = dict(quality=QUALITY, lighting=used_light, background_keys=bg_keys, resolut
           keyframe_points=tot_keys, per_object=per_object)
 with open(os.path.join(outdir, 'movement-qa-blender.json'), 'w') as f:
     json.dump(qa, f, indent=1)
-print('ENGINE_QA_KEYS', tot_keys, 'curves', tot_curves, 'objects', len(per_object))
+print('ENGINE_QA_KEYS', tot_keys, 'curves', tot_curves, 'objects', len(per_object), flush=True)
 if CHUNK:
     sc.frame_start, sc.frame_end = CHUNK
 bpy.ops.render.render(animation=True)
