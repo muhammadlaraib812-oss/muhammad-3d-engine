@@ -35,6 +35,11 @@ def build_scene(preset,P):
             lf=box(f'bg_leaf{i}',(-4+i*0.85,1.6,2.6),(.09,.02,.13),
                    P['yellow'] if i%2 else P['green'],bevel=.01)
             A['falling_leaves'].append(lf)
+        for i,x in enumerate((-3.6,0.2,3.8)):  # v8 street lamps + fence + flowers
+            cyl(f'lamp{i}',(x,1.9,1.1),.06,2.2,P['road']); sphere(f'lampbulb{i}',(x,1.9,2.3),(.16,.16,.16),P['yellow'])
+        for i in range(12): box(f'fence{i}',(-5.5+i*1.0,3.1,0.45),(.09,.05,.45),P['white'],bevel=.02)
+        box('fencerail',(0,3.1,0.62),(6,.05,.06),P['white'],bevel=0)
+        for i in range(10): sphere(f'flower{i}',(-4.5+i*1.0,1.15,0.16),(.11,.11,.11),[P['red'],P['yellow'],P['pink']][i%3])
         car=empty('bg_car',(-7,0,0))  # v7 passing car
         box('carbody',(0,0,0.42),(1.05,.5,.32),P['red'],car,.09)
         box('carcab',(-0.05,0,0.82),(.55,.44,.28),P['sky'],car,.07)
@@ -130,6 +135,22 @@ def build_scene(preset,P):
             box(f'rugstripe{i}',(-1.6+i*0.8,-1.1,0.045),(.18,1.35,.012),P['yellow'] if i%2 else P['red'],bevel=0)
         for i in range(4):  # v7 kettle steam puffs (rise+grow loop)
             A['steam'].append(sphere(f'bg_steam{i}',(-0.45,2.35,1.45),(.10,.10,.13),P['steam']))
+        # v8 rich environment: window light patch, wall panels, pans, plates, toaster, beam, 2nd chair
+        for i in range(4): box(f'wallpanel{i}',(-3.3+i*2.2,3.08,2.0),(.95,.04,1.55),P['cream'],bevel=.02)
+        box('beam',(0,1.2,5.05),(4.4,.18,.16),P['wood'],bevel=.03)
+        for i,px in enumerate((-3.2,-2.75,-2.3)):
+            cyl(f'pan{i}',(px,3.0,2.15),.20,.05,P['road'],rot=(1.5708,0,0))
+            box(f'panhandle{i}',(px,3.0,2.48),(.035,.04,.18),P['road'],bevel=.01)
+        for i in range(3): cyl(f'plate{i}',(-2.9+i*0.55,2.95,3.15),.19,.04,[P['red'],P['yellow'],P['teal']][i],rot=(1.5708,0,0))
+        box('toaster',(0.55,2.5,1.22),(.34,.26,.22),P['red'],bevel=.05)
+        box('toast',(0.55,2.5,1.42),(.24,.05,.16),P['yellow'],bevel=.04)
+        box('chair2seat',(1.95,-0.85,0.48),(.34,.34,.05),P['teal'],bevel=.03)
+        box('chair2back',(1.95,-0.52,0.85),(.34,.05,.42),P['teal'],bevel=.03)
+        for dx,dy in ((-0.28,-0.28),(0.28,-0.28),(-0.28,0.28),(0.28,0.28)):
+            cyl('chair2leg',(1.95+dx,-0.85+dy,0.24),.04,.48,P['wood'])
+        box('art2frame',(3.35,3.05,3.2),(.55,.05,.7),P['wood'],bevel=.02)
+        box('art2',(3.35,3.0,3.2),(.44,.04,.58),P['sky'],bevel=.01)
+        sphere('art2hill',(3.35,2.96,3.05),(.30,.04,.22),P['green'])
         for i in range(8):  # v7 dust motes in window light
             A['dust'].append(sphere(f'bg_dust{i}',(0.4+i*0.28,1.4-(i%3)*0.5,2.0+(i%4)*0.35),
                                     (.022,.022,.022),P['yellow']))

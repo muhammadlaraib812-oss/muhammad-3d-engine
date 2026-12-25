@@ -42,7 +42,7 @@ def _set_expression(J,expr,frame):
         for e in faces.get('eyes',[]): key(e,frame,scale=s)
         return
     for name,plane in faces.items():
-        s=0.31 if name==expr else 0.001
+        s=0.34 if name==expr else 0.001
         key(plane,frame,scale=(s,s,1))
 def _set_props(J,show,frame):
     for k,o in J.get('_props',{}).items():
@@ -59,7 +59,7 @@ def _mouth_open(text,u,t):
         return {'a':1.0,'o':0.85,'e':0.6,'i':0.45,'u':0.7}.get(ch,0.12 if ch.isalpha() else 0.0)
     return 0.55+0.45*math.sin(t*14)
 def apply(J,action,f0,f1,p,fps,P=None):
-    amp=p.get('amplitude',1.0); speed=p.get('speed',1.0); step=max(1,int(p.get('keyframe_step',2)))
+    amp=p.get('amplitude',1.0); speed=p.get('speed',1.0); step=max(1,int(p.get('keyframe_step',1)))  # v8 fluid every frame
     start=J['root'].location.copy()
     move=p.get('move_to'); facing=p.get('facing_deg')
     dist=0.0; cycles=0.0; path=None
@@ -244,4 +244,11 @@ def apply(J,action,f0,f1,p,fps,P=None):
             key(J['mouth'],f,scale=(0.7+0.5*ms,1,ms))
         else:
             key(J['mouth'],f,scale=(0.001,0.001,0.001))
+        if J.get('_blob') is not None:  # v8 grounded contact shadow
+            air=max(0.0,bob); bs=max(0.45,1.0-air*0.9)
+            key(J['_blob'],f,loc=(0,0,0.02-bob),scale=(.52*bs,.40*bs,.02))
+        if not J.get('_shadow'):  # v8 blink every ~3.2s, 0.12s
+            bt=(f/fps)%3.2; blink=0.12 if bt<0.12 and expr in ('smile','happy') else 1.0
+            for nm,pl in J.get('_faces',{}).items():
+                if nm==expr: key(pl,f,scale=(0.34,0.34*blink,1))
     if move: J['root'].location=tuple(move)

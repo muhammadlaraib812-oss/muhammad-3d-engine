@@ -1,0 +1,104 @@
+[
+ {
+  "time": 0.12,
+  "cue": "sparkle",
+  "character": "shadow",
+  "action": "wave"
+ },
+ {
+  "time": 0.24,
+  "cue": "step",
+  "character": "milo",
+  "action": "run"
+ },
+ {
+  "time": 0.6,
+  "cue": "step",
+  "character": "milo",
+  "action": "run"
+ },
+ {
+  "time": 0.96,
+  "cue": "step",
+  "character": "milo",
+  "action": "run"
+ },
+ {
+  "time": 1.25,
+  "cue": "pop",
+  "character": "shadow",
+  "action": "surprised"
+ },
+ {
+  "time": 1.3,
+  "cue": "sparkle",
+  "character": "milo",
+  "action": "wave"
+ },
+ {
+  "time": 2.36,
+  "cue": "blip",
+  "character": "milo",
+  "action": "talk"
+ },
+ {
+  "time": 2.92,
+  "cue": "blip",
+  "character": "milo",
+  "action": "talk"
+ },
+ {
+  "time": 3.48,
+  "cue": "blip",
+  "character": "milo",
+  "action": "talk"
+ },
+ {
+  "time": 3.8,
+  "cue": "beat",
+  "character": "milo",
+  "action": "dance"
+ },
+ {
+  "time": 3.8,
+  "cue": "beat",
+  "character": "shadow",
+  "action": "dance"
+ },
+ {
+  "time": 4.35,
+  "cue": "beat",
+  "character": "milo",
+  "action": "dance"
+ },
+ {
+  "time": 4.35,
+  "cue": "beat",
+  "character": "shadow",
+  "action": "dance"
+ },
+ {
+  "time": 4.9,
+  "cue": "beat",
+  "character": "milo",
+  "action": "dance"
+ },
+ {
+  "time": 4.9,
+  "cue": "beat",
+  "character": "shadow",
+  "action": "dance"
+ },
+ {
+  "time": 5.45,
+  "cue": "beat",
+  "character": "milo",
+  "action": "dance"
+ },
+ {
+  "time": 5.45,
+  "cue": "beat",
+  "character": "shadow",
+  "action": "dance"
+ }
+]

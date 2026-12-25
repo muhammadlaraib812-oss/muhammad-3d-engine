@@ -35,6 +35,9 @@ GRADES = {
  'warm': ("eq=contrast=1.05:saturation=1.14,"
           "colorbalance=rs=0.08:gs=0.01:bs=-0.08:rm=0.05:bm=-0.04:rh=0.10:gh=0.03:bh=-0.10"),
  'vivid': 'eq=contrast=1.09:saturation=1.28',
+ 'best': ("curves=all='0/0.01 0.22/0.19 0.5/0.52 0.78/0.83 1/1',"
+          "colorbalance=rs=-0.10:gs=0.04:bs=0.13:rm=0.04:gm=0.01:bm=-0.02:rh=0.18:gh=0.05:bh=-0.15,"
+          "eq=contrast=1.12:saturation=1.26:brightness=0.01,vibrance=intensity=0.18,vignette=PI/5.5"),
  'none': ''}
 
 def cmd_qa(a):
@@ -97,13 +100,16 @@ def cmd_render(a):
         vf.append(f'unsharp=5:5:{a.sharpen}:5:5:0.0')
     if GRADES[a.grade]:
         vf.append(GRADES[a.grade])
+    tr=tl.get('transition','fade')  # v8 fade in/out transitions
+    if tr=='fade':
+        d=float(tl.get('duration',6)); vf.append(f'fade=t=in:st=0:d=0.35,fade=t=out:st={max(0,d-0.45):.2f}:d=0.45')
     # v4 sound sync: synth cue WAV from timeline events and mux it in
     from engine.sound import collect_events, render_wav
     events = collect_events(tl)
     wav = os.path.join(frames, 'sound.wav')
     audio_args = []
-    if events and not a.no_sound:
-        render_wav(events, tl.get('duration', 6), wav)
+    if (events or tl.get('music', True)) and not a.no_sound:
+        render_wav(events, tl.get('duration', 6), wav, music=tl.get('music', True))  # v8 music bed
         audio_args = ['-i', wav, '-c:a', 'aac', '-shortest']
         with open(os.path.splitext(out)[0] + '-sound-events.json', 'w') as fh:
             json.dump(events, fh, indent=1)
@@ -136,8 +142,8 @@ def main():
     r.add_argument('--interp', choices=['none','blend','mci'], default='none', help='frame interpolation; none=native frames only (recommended)'); r.add_argument('--upscale', default='1080x1920')
     r.add_argument('--lighting', default='auto',
                    choices=['auto', 'kitchen', 'street', 'sunset', 'night', 'studio'])
-    r.add_argument('--grade', choices=list(GRADES), default='cinematic',
-                   help='v7 color grade (default cinematic teal-orange)')
+    r.add_argument('--grade', choices=list(GRADES), default='best',
+                   help='v8 color grade (default best cinematic)')
     r.add_argument('--sharpen', type=float, default=0.6)
     r.add_argument('--crf', type=int, default=14)
     r.add_argument('--no-denoise', action='store_true')

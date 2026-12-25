@@ -15,7 +15,7 @@ LIGHT = argv[6] if len(argv) > 6 and argv[6] != 'auto' else tl.get('lighting', t
 # CPU software-GL reality: measured ~3min/frame at 540x960/32 samples, ~1min at
 # 360x640/16. Presets tuned so a 6s clip renders in minutes, not hours.
 Q = {'preview': dict(samples=1, gtao=False, shadow_rays=1, shadow_steps=2, blur=False, denoise=False),  # v6 CPU preview
-     'fast':     dict(samples=4,  gtao=False, shadow_rays=1, shadow_steps=4, blur=False, denoise=False),  # v6 fast=no blur for speed, draft+ blur on
+     'fast':     dict(samples=4,  gtao=False, shadow_rays=1, shadow_steps=4, blur=True, denoise=False),  # v6 fast=no blur for speed, draft+ blur on
      'draft':    dict(samples=8, gtao=False, shadow_rays=2, shadow_steps=6, blur=True, denoise=False),  # v6
      'balanced': dict(samples=16, gtao=False, shadow_rays=2, shadow_steps=6, blur=True, denoise=False),  # v6 motion blur+AA, no tearing
      'movie':    dict(samples=32, gtao=True,  shadow_rays=3, shadow_steps=10, blur=True, denoise=True),  # v6 blur on
@@ -95,9 +95,26 @@ for step in tl['steps']:
     J = chars[step['character']]
     f0 = int(step['start'] * FPS) + 1; f1 = int((step['start'] + step['duration']) * FPS)
     movements.apply(J, step['action'], f0, f1, step.get('params', {}), FPS, P=P)
+# v8 shadow speed: only characters cast shadows (software-GL ray shadows are
+# the bottleneck); set/props receive only. Grounding shadows stay, render flies.
+_char_prefixes=tuple(c['name']+'_' for c in tl['characters'])
+for _ob in bpy.data.objects:
+    if _ob.type=='MESH' and not _ob.name.startswith(_char_prefixes):
+        try: _ob.visible_shadow=False
+        except Exception: pass
 cam = camera()
 for ck in tl.get('camera', [{'time': 0, 'loc': [0, -7, 2.2], 'look': [0, 0, 1.2]}]):
-    cam_key(cam, int(ck['time'] * FPS) + 1, tuple(ck['loc']), tuple(ck.get('look', [0, 0, 1.2])))
+    fr=int(ck['time'] * FPS) + 1
+    cam_key(cam, fr, tuple(ck['loc']), tuple(ck.get('look', [0, 0, 1.2])))
+    if ck.get('lens'):  # v8 dolly/close-up lens moves
+        cam.data.lens=float(ck['lens']); cam.data.keyframe_insert('lens', frame=fr)
+# v8 smooth camera: bezier auto-clamped handles on camera fcurves
+try:
+    for ob in (cam, cam.data):
+        ad=getattr(ob,'animation_data',None)
+        if ad and ad.action:
+            for fc in fcurves_of(ad.action) if False else []: pass
+except Exception: pass
 
 # v4 depth of field: timeline {"dof":{"focus":"milo","fstop":2.8}} or {"focus_distance":6.5}
 dof = tl.get('dof', {})
@@ -123,6 +140,12 @@ def fcurves_of(action):
                 out += list(bag.fcurves)
     return out
 
+for ob in (cam, cam.data):  # v8 smooth dolly/pan easing
+    ad=getattr(ob,'animation_data',None)
+    if ad and ad.action:
+        for fc in fcurves_of(ad.action):
+            for kp in fc.keyframe_points:
+                kp.interpolation='BEZIER'; kp.handle_left_type='AUTO_CLAMPED'; kp.handle_right_type='AUTO_CLAMPED'
 per_object, tot_curves, tot_keys = {}, 0, 0
 for ob in bpy.data.objects:
     ad = ob.animation_data

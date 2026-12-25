@@ -116,9 +116,17 @@ def lighting(preset='kitchen'):
     energy, loc, size, color = cfg['fill']
     bpy.ops.object.light_add(type='AREA', location=loc); f = bpy.context.object
     f.name = 'FillArea'; f.data.energy = energy; f.data.size = size; f.data.color = color
-    f.rotation_euler = (0.9, 0, -0.6)
+    f.rotation_euler = (0.9, 0, -0.6); f.data.use_shadow=False  # v8 only sun casts (speed)
     energy, loc, color = cfg['rim']
     bpy.ops.object.light_add(type='POINT', location=loc); r = bpy.context.object
-    r.name = 'RimPoint'; r.data.energy = energy; r.data.color = color
+    r.name = 'RimPoint'; r.data.energy = energy; r.data.color = color; r.data.use_shadow=False
     if hasattr(r.data, 'shadow_soft_size'): r.data.shadow_soft_size = 0.8
+    if preset=='kitchen':  # v8 practicals: window glow + pendant warmth
+        bpy.ops.object.light_add(type='AREA', location=(1.7,2.6,2.75)); wl=bpy.context.object
+        wl.name='WindowGlow'; wl.data.energy=260; wl.data.size=2.2; wl.data.color=(1,.9,.75)
+        wl.rotation_euler=(1.35,0,0); wl.data.use_shadow=False
+        for i,px in enumerate((-1.4,0.6)):
+            bpy.ops.object.light_add(type='POINT', location=(px,0.4,3.65)); pl=bpy.context.object
+            pl.name=f'PendantLight{i}'; pl.data.energy=55; pl.data.color=(1,.8,.55); pl.data.use_shadow=False
+            if hasattr(pl.data,'shadow_soft_size'): pl.data.shadow_soft_size=0.6
     return preset

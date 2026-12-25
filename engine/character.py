@@ -46,14 +46,15 @@ def build_character(name,P,shadow=False,loc=(0,0,0)):
         box(name+'_pocket',(0.18,-0.22,0.30),(.09,.03,.11),P['teal'],torso,.02)
         box(name+'_stripe',(0,-0.235,-0.02),(.31,.02,.05),P['red'],torso,.01)
     head=empty(name+'_head',(0,0,0.78),torso)
-    box(name+'_skull',(0,0,0.30),(.35,.33,.35),skin,head,.13)
+    box(name+'_skull',(0,0,0.32),(.38,.35,.38),skin,head,.15)  # v8 chibi bigger head
     box(name+'_jaw',(0,-0.03,0.02),(.28,.27,.10),skin,head,.06)
-    sphere(name+'_nose',(0,-0.35,0.28),(.055,.05,.055),skin,head)
+    sphere(name+'_nose',(0,-0.37,0.28),(.05,.045,.05),skin,head)
     for sx in (-1,1):
         sphere(name+'_ear',(sx*0.36,0,0.30),(.06,.08,.10),skin,head)
         if not shadow:
-            sphere(name+'_cheek',(sx*0.24,-0.30,0.16),(.09,.04,.07),P['pink'],head)
-    box(name+'_haircap',(0,0.04,0.62),(.37,.35,.15),hair,head,.07)
+            sphere(name+'_cheek',(sx*0.26,-0.345,0.18),(.09,.04,.07),P['pink'],head)
+    box(name+'_haircap',(0,0.04,0.66),(.40,.37,.16),hair,head,.08)
+    if not shadow: box(name+'_hairshine',(-0.14,-0.18,0.76),(.16,.16,.05),P['yellow'],head,.03)
     box(name+'_fringe',(0,-0.26,0.58),(.34,.10,.12),hair,head,.05)
     for sx in (-1,1):  # v6 hair side panels
         box(name+'_hairside',(sx*0.34,0.02,0.42),(.08,.30,.28),hair,head,.04)
@@ -64,11 +65,11 @@ def build_character(name,P,shadow=False,loc=(0,0,0)):
         joints[f'hair_{i}']=tuft
     # brows + lip-sync mouth (dark ellipse, scale = openness)
     for side,sx in (('l',-1),('r',1)):
-        brow=empty(f'{name}_brow_{side}',(sx*0.16,-0.335,0.47),head)
+        brow=empty(f'{name}_brow_{side}',(sx*0.16,-0.372,0.50),head)
         if not shadow:
             box(f'{name}_browmesh_{side}',(0,0,0),(.10,.02,.025),hair,brow,.01)
         joints[f'brow_{side}']=brow
-    mouth=empty(name+'_mouth',(0,-0.365,0.10),head)
+    mouth=empty(name+'_mouth',(0,-0.395,0.12),head)
     if not shadow:
         from .materials import mat
         sphere(name+'_mouthmesh',(0,0,0),(.10,.035,.06),mat(name+'_mouthmat',(0.35,0.08,0.10),.5,bump=0),mouth)
@@ -80,10 +81,10 @@ def build_character(name,P,shadow=False,loc=(0,0,0)):
         from .materials import mat
         for expr in EXPRESSIONS:
             face=mat(f'{name}_face_{expr}',(1,1,1),.6,tex=f'face_{expr}.png',bump=0)
-            bpy.ops.mesh.primitive_plane_add(location=(0,-0.335,0.30),
+            bpy.ops.mesh.primitive_plane_add(location=(0,-0.368,0.32),  # v8 in front of bigger skull
                 rotation=(math.radians(90),0,math.radians(180)))
             f=bpy.context.object; f.name=f'{name}_face_{expr}'
-            s=0.31 if expr=='smile' else 0.001
+            s=0.34 if expr=='smile' else 0.001
             f.scale=(s,s,1); f.data.materials.append(face); f.parent=head
             faces[expr]=f
     else:  # shadow: glowing eyes, expression via eye scale
@@ -98,6 +99,7 @@ def build_character(name,P,shadow=False,loc=(0,0,0)):
         el=empty(f'{name}_fore_{side}',(sx*0.07,0,-0.42),sh)
         sphere(f'{name}_elbow_{side}',(0,0,0),(.10,.10,.10),skin,el)
         box(f'{name}_forearm_{side}',(0,0,-0.17),(.095,.095,.21),skin,el,.05)
+        box(f'{name}_cuffarm_{side}',(0,0,-0.05),(.115,.115,.07),P['teal'] if not shadow else shirt,el,.03)  # v8 sleeve cuff
         hand=empty(f'{name}_hand_{side}',(0,0,-0.38),el)
         sphere(f'{name}_palm_{side}',(0,0,-0.03),(.105,.07,.11),skin,hand)
         for fi,fx in enumerate((-0.07,0.0,0.07)):  # 3 fingers per hand
@@ -115,6 +117,7 @@ def build_character(name,P,shadow=False,loc=(0,0,0)):
         box(f'{name}_shinmesh_{side}',(0,0,-0.19),(.115,.115,.23),pants,knee,.05)
         box(f'{name}_shoe_{side}',(0,-0.07,-0.43),(.13,.21,.08),P['shadow'] if shadow else P['shoe'],knee,.04)
         box(f'{name}_sole_{side}',(0,-0.07,-0.50),(.135,.22,.025),P['white'] if not shadow else P['shadow'],knee,.01)
+        box(f'{name}_lace_{side}',(0,-0.16,-0.345),(.09,.10,.02),P['white'] if not shadow else P['shadow'],knee,.01)  # v8 laces
         sphere(f'{name}_shoetoe_{side}',(0,-0.26,-0.44),(.12,.08,.07),P['white'] if not shadow else P['shadow'],knee)  # v6
         cyl_cuff=None
         box(f'{name}_cuff_{side}',(0,0,-0.34),(.125,.125,.06),P['teal'] if not shadow else P['shadow'],knee,.02)  # v6 pant cuff
@@ -132,6 +135,14 @@ def build_character(name,P,shadow=False,loc=(0,0,0)):
     # world ball for throw arcs
     tb=sphere(name+'_throw_ball',(0,0,-5),(.14,.14,.14),P['yellow'])
     tb.scale=(0.001,0.001,0.001); props['throw_ball']=tb
+    # v8 fake contact shadow (real ray shadows too slow in software GL;
+    # movements keep it grounded + shrink it when airborne)
+    from .materials import mat as _mat
+    blob=sphere(name+'_blobshadow',(0,0,0.02),(.52,.40,.02),
+                _mat(name+'_blobmat',(0.08,0.08,0.14),.95,alpha=.38,bump=0),root)
+    try: blob.data.materials[0].surface_render_method='BLENDED'  # smooth, no dither speckle
+    except Exception: pass
+    joints['_blob']=blob
     joints['_props']=props
     joints['_shadow']=shadow
     joints['_name']=name

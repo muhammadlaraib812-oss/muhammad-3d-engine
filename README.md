@@ -161,3 +161,24 @@ git push -u origin master
 - Native 24fps, no interpolation tearing (v6 rule kept).
 - Sample `examples/test_v7.json`: run→jump (anticipation/squash)→dance,
   shadow wave→surprised→dance, animated kitchen, cinematic grade.
+
+## v8 — best in everything
+- **Face/character**: new 1024px transparent expression textures (detailed iris +
+  highlights, teeth/tongue happy, wide surprise, sleep), chibi bigger head,
+  hair shine, sleeve cuffs, shoe laces, **blinking** every ~3.2s.
+- **Environment**: window light patch, wall panels, hanging pans, plates,
+  toaster+toast, ceiling beam, second chair, extra art; street lamps, fence,
+  flowers. Kitchen practical lights: window glow + pendant point lights.
+- **Shadows**: fake grounded contact-shadow blob per character (shrinks when
+  airborne) for preview speed; real ray shadows in fast/draft+ with only
+  characters casting + only sun casting (software-GL speed fix).
+- **Camera moves**: timeline camera keys now support `"lens"` (dolly-in,
+  pan, close-up, pull-back) with smooth bezier auto-clamped easing.
+- **Transitions**: `"transition":"fade"` (default) fade in/out in post.
+- **Sound**: cheerful C-Am-F-G music bed (pads+bass+arpeggio) under SFX,
+  room echo, soft-clip limiter. `"music":false` to disable.
+- **Grade**: new default `--grade best` (cinematic teal-orange + vibrance).
+- **Fluidity**: keyframes every frame by default (keyframe_step 1), native
+  24fps, zero interpolation tearing.
+- Sample: `examples/test_v8.json` -> `output/test_v8.mp4` (run, wave, talk
+  close-up with hearts, dance; camera dolly/pan/close-up/pull-back).

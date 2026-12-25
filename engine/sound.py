@@ -62,11 +62,26 @@ CUES = {  # cue -> list of (dt, dur, f0, f1, amp, kind)
     'step': [(0,.07,140,80,.35,'noise')],
 }
 
-def render_wav(events, duration, path, sr=22050):
+CHORDS=[(261.6,329.6,392.0),(220.0,261.6,329.6),(174.6,220.0,261.6),(196.0,246.9,294.0)]  # C Am F G
+def _music(buf,sr,duration):
+    # v8 cheerful music bed: chord pads + bass + soft arpeggio, low under SFX
+    bar=1.0
+    for bi in range(int(duration/bar)+1):
+        chord=CHORDS[bi%4]; t0=bi*bar
+        for f in chord: _tone(buf,sr,t0,bar*0.98,f,f,0.055)
+        _tone(buf,sr,t0,bar*0.9,chord[0]/2,chord[0]/2,0.10)
+        for ai,f in enumerate(chord+(chord[1]*2,)):
+            _tone(buf,sr,t0+ai*0.25,0.22,f*2,f*2,0.045)
+def render_wav(events, duration, path, sr=22050, music=True):
     buf = [0.0]*int((duration+0.3)*sr)
     for e in events:
         for dt, dur, f0, f1, amp, kind in CUES.get(e['cue'], CUES['pop']):
             _tone(buf, sr, e['time']+dt, dur, f0, f1, amp, kind)
+    if music: _music(buf,sr,duration)
+    # v8 gentle echo (room feel) + soft-clip limiter
+    echo=int(0.11*sr)
+    for i in range(len(buf)-echo): buf[i+echo]+=buf[i]*0.16
+    buf=[math.tanh(v*1.15) for v in buf]
     peak = max(1e-6, max(abs(v) for v in buf))
     gain = min(1.0, 0.89/peak)
     with wave.open(path, 'wb') as w:
