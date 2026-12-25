@@ -35,9 +35,10 @@ GRADES = {
  'warm': ("eq=contrast=1.05:saturation=1.14,"
           "colorbalance=rs=0.08:gs=0.01:bs=-0.08:rm=0.05:bm=-0.04:rh=0.10:gh=0.03:bh=-0.10"),
  'vivid': 'eq=contrast=1.09:saturation=1.28',
- 'best': ("curves=all='0/0.01 0.22/0.19 0.5/0.52 0.78/0.83 1/1',"
-          "colorbalance=rs=-0.10:gs=0.04:bs=0.13:rm=0.04:gm=0.01:bm=-0.02:rh=0.18:gh=0.05:bh=-0.15,"
-          "eq=contrast=1.12:saturation=1.26:brightness=0.01,vibrance=intensity=0.18,vignette=PI/5.5"),
+ # v8.1 bright fix: lifted shadows, no vignette (dark corners read as 'black' on phone)
+ 'best': ("curves=all='0/0.03 0.22/0.24 0.5/0.53 0.78/0.84 1/1',"
+          "colorbalance=rs=-0.08:gs=0.04:bs=0.11:rm=0.04:gm=0.01:bm=-0.02:rh=0.16:gh=0.05:bh=-0.13,"
+          "eq=contrast=1.06:saturation=1.22:brightness=0.02,vibrance=intensity=0.15"),
  'none': ''}
 
 def cmd_qa(a):
@@ -95,12 +96,13 @@ def cmd_render(a):
     elif a.fps != 24:
         vf.append('fps=24')  # duplicate/drop only, never invent pixels
     vf.append(f'scale={w}:{h}:flags=lanczos+accurate_rnd+full_chroma_inp')
+    vf.append('setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709')
     vf.append('cas=0.35')  # v6 gentler: heavy sharpen halos read as tearing on moving edges
     if a.sharpen > 0:
         vf.append(f'unsharp=5:5:{a.sharpen}:5:5:0.0')
     if GRADES[a.grade]:
         vf.append(GRADES[a.grade])
-    tr=tl.get('transition','fade')  # v8 fade in/out transitions
+    tr=tl.get('transition','none')  # v8.1: NO fade by default - fade-from-black made first frame/thumbnail black on phone; opt in with "transition":"fade"
     if tr=='fade':
         d=float(tl.get('duration',6)); vf.append(f'fade=t=in:st=0:d=0.35,fade=t=out:st={max(0,d-0.45):.2f}:d=0.45')
     # v4 sound sync: synth cue WAV from timeline events and mux it in
@@ -116,7 +118,14 @@ def cmd_render(a):
     subprocess.run(['ffmpeg', '-y', '-framerate', str(a.fps), '-i', os.path.join(frames, 'f_%04d.png')]
                    + audio_args + ['-vf', ','.join(vf), '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
                     '-crf', str(a.crf), '-preset', 'slow', '-tune', 'animation', '-g', '48', '-x264-params', 'aq-mode=3:deblock=-1,-1:psy-rd=1.0', '-profile:v', 'high',
+                    '-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-color_range','tv',
                     '-movflags', '+faststart', out], check=True)
+    # v8.1 brightness guard: first/mid frame must not be black (fade bug)
+    for t in (0, float(tl.get('duration',6))/2):
+        r=subprocess.run(['ffmpeg','-v','info','-ss',str(t),'-i',out,'-frames:v','1','-vf','signalstats,metadata=print:key=lavfi.signalstats.YAVG','-f','null','-'],capture_output=True,text=True)
+        y=[l.split('=')[-1] for l in r.stderr.splitlines() if 'YAVG' in l]
+        print(f'BRIGHTNESS t={t}s YAVG={y[-1] if y else "?"}')
+        if y and float(y[-1])<60: print('WARN dark frame - check fade/grade/lighting')
     # movement QA: planned counts vs Blender actual keys + contact sheet
     stem = os.path.splitext(out)[0]
     qa_args = argparse.Namespace(timeline=a.timeline, fps=a.fps, out=stem + '-movement-qa', with_blender=True)

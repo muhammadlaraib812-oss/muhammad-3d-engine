@@ -182,3 +182,7 @@ git push -u origin master
   24fps, zero interpolation tearing.
 - Sample: `examples/test_v8.json` -> `output/test_v8.mp4` (run, wave, talk
   close-up with hearts, dance; camera dolly/pan/close-up/pull-back).
+
+## v8.1 bright fix
+- No fade-from-black by default (first frame/thumbnail was black on phone); opt in `"transition":"fade"`.
+- `best` grade brightened: lifted shadows, no vignette. Explicit BT.709 limited-range color tags + faststart for phone players. CLI prints BRIGHTNESS YAVG guard for first/mid frame.

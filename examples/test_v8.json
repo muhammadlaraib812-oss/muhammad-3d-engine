@@ -1,9 +1,9 @@
 {
- "title": "v8 best in everything: face, environment, shadows, camera dolly/close-up, transitions, music",
+ "title": "v8.1 bright fix: no fade-from-black, bright best grade, bt709 tags",
  "scene": "kitchen",
  "duration": 6,
  "music": true,
- "transition": "fade",
+ "transition": "none",
  "background": {
   "enabled": true,
   "speed": 1.0
