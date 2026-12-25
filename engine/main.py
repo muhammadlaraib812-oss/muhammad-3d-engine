@@ -14,11 +14,11 @@ QUALITY = argv[5] if len(argv) > 5 else 'balanced'
 LIGHT = argv[6] if len(argv) > 6 and argv[6] != 'auto' else tl.get('lighting', tl.get('scene', 'kitchen'))
 # CPU software-GL reality: measured ~3min/frame at 540x960/32 samples, ~1min at
 # 360x640/16. Presets tuned so a 6s clip renders in minutes, not hours.
-Q = {'fast':     dict(samples=2,  gtao=False, shadow_rays=1, shadow_steps=3, blur=False, denoise=False),
-     'draft':    dict(samples=4,  gtao=False, shadow_rays=1, shadow_steps=4, blur=False, denoise=False),
-     'balanced': dict(samples=8,  gtao=False, shadow_rays=2, shadow_steps=6, blur=False, denoise=False),
-     'movie':    dict(samples=16, gtao=True,  shadow_rays=2, shadow_steps=8, blur=False, denoise=True),
-     'ultra':    dict(samples=32, gtao=True,  shadow_rays=4, shadow_steps=8, blur=True,  denoise=True)}
+Q = {'fast':     dict(samples=4,  gtao=False, shadow_rays=1, shadow_steps=4, blur=False, denoise=False),
+     'draft':    dict(samples=8,  gtao=False, shadow_rays=2, shadow_steps=6, blur=False, denoise=False),
+     'balanced': dict(samples=8, gtao=False, shadow_rays=1, shadow_steps=4, blur=False, denoise=False),  # v5 clear+usable CPU
+     'movie':    dict(samples=32, gtao=True,  shadow_rays=3, shadow_steps=10, blur=False, denoise=True),
+     'ultra':    dict(samples=48, gtao=True,  shadow_rays=4, shadow_steps=12, blur=True,  denoise=True)}  # v5: TAA samples = anti-aliasing
 q = Q.get(QUALITY, Q['balanced'])
 os.makedirs(outdir, exist_ok=True)
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete()
@@ -28,7 +28,7 @@ CHUNK = (int(argv[7]), int(argv[8])) if len(argv) > 8 else None
 sc.render.engine = 'BLENDER_EEVEE_NEXT'
 sc.eevee.taa_render_samples = q['samples']
 sc.eevee.use_shadows = True
-for prop, val in (('use_gtao', q['gtao']), ('gtao_quality', 0.5), ('gtao_distance', 0.6),
+for prop, val in (('use_gtao', q['gtao']), ('gtao_quality', 0.75), ('gtao_distance', 0.5),
                   ('shadow_ray_count', q['shadow_rays']), ('shadow_step_count', q['shadow_steps']),
                   ('shadow_resolution_scale', 1.0)):
     if hasattr(sc.eevee, prop):
@@ -42,8 +42,8 @@ sc.render.resolution_x, sc.render.resolution_y = W, H; sc.render.resolution_perc
 sc.render.use_persistent_data = True
 try:
     sc.render.simplify_subdivision = 0
-    sc.eevee.shadow_cube_size = '512' if QUALITY in ('fast','draft') else '1024'
-    sc.eevee.shadow_cascade_size = '512' if QUALITY in ('fast','draft') else '1024'
+    shsz = '512' if QUALITY in ('fast','draft') else '2048' if QUALITY in ('movie','ultra') else '1024'
+    sc.eevee.shadow_cube_size = shsz; sc.eevee.shadow_cascade_size = shsz
     sc.eevee.use_taa_reprojection = True
 except Exception:
     pass
@@ -57,7 +57,7 @@ except Exception:
         sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'Medium Contrast'
     except Exception:
         pass
-sc.view_settings.exposure = 0.25; sc.view_settings.gamma = 1.0
+sc.view_settings.exposure = 0.18; sc.view_settings.gamma = 1.0
 sc.render.image_settings.file_format = 'PNG'
 sc.render.image_settings.compression = 15
 sc.render.filepath = os.path.join(outdir, 'f_')
@@ -70,7 +70,12 @@ try:
     dn = nt.nodes.new('CompositorNodeDenoise')
     comp = nt.nodes.new('CompositorNodeComposite')
     nt.links.new(rl.outputs['Image'], dn.inputs['Image'])
-    nt.links.new(dn.outputs['Image'], comp.inputs['Image'])
+    try:  # v5 compositor sharpen after denoise
+        sh = nt.nodes.new('CompositorNodeFilter'); sh.filter_type = 'SHARPEN'
+        nt.links.new(dn.outputs['Image'], sh.inputs['Image'])
+        nt.links.new(sh.outputs['Image'], comp.inputs['Image'])
+    except Exception:
+        nt.links.new(dn.outputs['Image'], comp.inputs['Image'])
     print('ENGINE_DENOISE_ON')
 except Exception as e:
     print('ENGINE_DENOISE_OFF', e)

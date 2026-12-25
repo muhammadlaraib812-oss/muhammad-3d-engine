@@ -34,11 +34,11 @@ def mat(name, rgb, rough=.6, alpha=1.0, emit=0.0, tex=None,
         tc = nt.nodes.new('ShaderNodeTexCoord')
         noise = nt.nodes.new('ShaderNodeTexNoise')
         noise.inputs['Scale'].default_value = detail_scale
-        noise.inputs['Detail'].default_value = 4.0
+        noise.inputs['Detail'].default_value = 4.5  # v5 texture detail without speckle grain
         noise.inputs['Roughness'].default_value = 0.7
         bumpn = nt.nodes.new('ShaderNodeBump')
-        bumpn.inputs['Strength'].default_value = bump
-        bumpn.inputs['Distance'].default_value = 0.02
+        bumpn.inputs['Strength'].default_value = bump * 0.35  # v5 subtle bump = clean clear surfaces
+        bumpn.inputs['Distance'].default_value = 0.012
         nt.links.new(tc.outputs['Object'], noise.inputs['Vector'])
         nt.links.new(noise.outputs['Fac'], bumpn.inputs['Height'])
         nt.links.new(bumpn.outputs['Normal'], b.inputs['Normal'])
@@ -51,7 +51,7 @@ def mat(name, rgb, rough=.6, alpha=1.0, emit=0.0, tex=None,
     if tex and os.path.exists(os.path.join(ASSETS, tex)):
         t = nt.nodes.new('ShaderNodeTexImage')
         t.image = bpy.data.images.load(os.path.join(ASSETS, tex))
-        t.interpolation = 'Linear'
+        t.interpolation = 'Smart'  # v5 crisper face/shirt textures
         if tex.startswith('face_'):
             m.surface_render_method = 'DITHERED'
             nt.links.new(t.outputs['Alpha'], b.inputs['Alpha'])
@@ -77,12 +77,13 @@ def palette():
       roof=mat('roof', (.75, .3, .25), .7, bump=.35, detail_scale=5),
       house=mat('house', (1, .85, .65), .8, bump=.15, detail_scale=6),
       red=mat('red', (.88, .22, .18), .4, coat=.5, bump=.07),
+      sky=mat('sky', (.55, .82, 1), .3, emit=.55, bump=.02),
       pink=mat('pink', (1, .65, .75), .5, subsurface=.2, bump=.08))
 
 # world(color,strength), key sun(energy,rot,angle,color), area fill(energy,loc,size,color), rim(energy,loc,color)
 PRESETS = {
- 'kitchen': dict(world=((1.0, .9, .75), .4), sun=(3.4, (0.7, 0.3, 0.9), .35, (1, .92, .8)),
-                 fill=(220, (-3, -4, 4), 3.0, (1, .9, .8)), rim=(160, (3.5, 3, 4.5), (1, .8, .55))),
+ 'kitchen': dict(world=((1.0, .92, .8), .5), sun=(3.8, (0.7, 0.3, 0.9), .25, (1, .93, .82)),
+                 fill=(300, (-3, -4, 4), 3.5, (1, .92, .84)), rim=(220, (3.5, 3, 4.5), (1, .82, .58))),  # v5 polished
  'street': dict(world=((0.45, 0.72, 1.0), .65), sun=(4.8, (0.9, 0.5, 0.6), .3, (1, .96, .88)),
                 fill=(300, (-4, -4, 5), 4.0, (.8, .9, 1)), rim=(200, (4, 4, 5), (1, .9, .7))),
  'sunset': dict(world=((1.0, .62, .42), .5), sun=(4.2, (1.25, 0.2, 0.7), .45, (1, .72, .45)),

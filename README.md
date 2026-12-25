@@ -101,3 +101,23 @@ git push -u origin master
   per sampled frame.
 - Sample: `examples/test_v4.json` (eat→drink→pickup→throw→dance→surprised→talk,
   shadow wave→dance→hug→point→sleep, DOF + particles + sound).
+
+## v5 — polish: clear picture view
+- **Higher render resolution defaults**: draft 360x640/8, **balanced 450x800/8 (default)**,
+  movie 540x960/32+GTAO+compositor denoise+sharpen, ultra 720x1280/48+motion blur.
+  TAA samples = anti-aliasing (crisp edges, no jaggies).
+- **Post chain polished**: light hqdn3d denoise (keeps detail) -> 24fps interpolation ->
+  lanczos+accurate_rnd upscale 1080x1920 -> **CAS contrast-adaptive sharpen** ->
+  unsharp 1.0 -> `polished` grade (contrast/saturation/curve) -> x264 `tune=animation`, crf 16.
+- **Scene polish**: kitchen walls/floor extended (no grey bands), real window
+  (frame + sky pane + cross bars + sun), cabinets/knobs, wall art, clock, pendant
+  lights, rug, floor plank seams; street ground/sky backdrop widened.
+- **Cleaner surfaces**: bump strength scaled down (no speckle grain), finer noise
+  detail, Smart texture interpolation for face/shirt, polished kitchen lighting
+  (stronger fill/rim, tighter sun angle = crisper shadows).
+- **Camera**: 46mm lens, closer/cleaner framing in `examples/test_v5.json`
+  (less empty floor), gentler DOF f/4.5 so background stays clear.
+- **Sharpness measure**: `python3 cli.py sharpness output/test_v4.mp4 output/test_v5.mp4`
+  (Laplacian variance + Tenengrad on sampled frames, same 1080x1920 output).
+- Sample: `examples/test_v5.json` = same movements as v4, polished picture;
+  render: `python3 cli.py render examples/test_v5.json --quality balanced --fps 6 --jobs 4 --out output/test_v5.mp4`
