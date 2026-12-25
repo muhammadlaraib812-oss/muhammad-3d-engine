@@ -1,0 +1,146 @@
+[
+ {
+  "time": 0.16,
+  "cue": "sparkle",
+  "character": "shadow",
+  "action": "wave"
+ },
+ {
+  "time": 0.24,
+  "cue": "munch",
+  "character": "milo",
+  "action": "eat"
+ },
+ {
+  "time": 0.8,
+  "cue": "munch",
+  "character": "milo",
+  "action": "eat"
+ },
+ {
+  "time": 1.36,
+  "cue": "munch",
+  "character": "milo",
+  "action": "eat"
+ },
+ {
+  "time": 1.6,
+  "cue": "beat",
+  "character": "shadow",
+  "action": "dance"
+ },
+ {
+  "time": 1.95,
+  "cue": "sip",
+  "character": "milo",
+  "action": "drink"
+ },
+ {
+  "time": 2.15,
+  "cue": "beat",
+  "character": "shadow",
+  "action": "dance"
+ },
+ {
+  "time": 2.58,
+  "cue": "sip",
+  "character": "milo",
+  "action": "drink"
+ },
+ {
+  "time": 2.7,
+  "cue": "beat",
+  "character": "shadow",
+  "action": "dance"
+ },
+ {
+  "time": 3.25,
+  "cue": "beat",
+  "character": "shadow",
+  "action": "dance"
+ },
+ {
+  "time": 3.9,
+  "cue": "pop",
+  "character": "milo",
+  "action": "pickup"
+ },
+ {
+  "time": 4.31,
+  "cue": "sparkle",
+  "character": "shadow",
+  "action": "hug"
+ },
+ {
+  "time": 4.655,
+  "cue": "whoosh",
+  "character": "milo",
+  "action": "throw"
+ },
+ {
+  "time": 5.37,
+  "cue": "thud",
+  "character": "milo",
+  "action": "throw"
+ },
+ {
+  "time": 5.5,
+  "cue": "beat",
+  "character": "milo",
+  "action": "dance"
+ },
+ {
+  "time": 6.0,
+  "cue": "beat",
+  "character": "milo",
+  "action": "dance"
+ },
+ {
+  "time": 6.5,
+  "cue": "beat",
+  "character": "milo",
+  "action": "dance"
+ },
+ {
+  "time": 7.0,
+  "cue": "beat",
+  "character": "milo",
+  "action": "dance"
+ },
+ {
+  "time": 7.55,
+  "cue": "pop",
+  "character": "milo",
+  "action": "surprised"
+ },
+ {
+  "time": 8.0,
+  "cue": "snore",
+  "character": "shadow",
+  "action": "sleep"
+ },
+ {
+  "time": 8.65,
+  "cue": "blip",
+  "character": "milo",
+  "action": "talk"
+ },
+ {
+  "time": 9.125,
+  "cue": "snore",
+  "character": "shadow",
+  "action": "sleep"
+ },
+ {
+  "time": 9.175,
+  "cue": "blip",
+  "character": "milo",
+  "action": "talk"
+ },
+ {
+  "time": 9.7,
+  "cue": "blip",
+  "character": "milo",
+  "action": "talk"
+ }
+]

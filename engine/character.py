@@ -1,6 +1,9 @@
-"""Blocky character with real limb pivots. Every joint is an Empty you can keyframe:
-root, torso, head, arm_l/arm_r (shoulder), fore_l/fore_r (elbow), leg_l/leg_r (hip), shin_l/shin_r (knee)."""
-import bpy, math
+"""v4 character: better proportions/detail + expression faces + lip-sync mouth +
+brows, finger joints (hand poses), hair tufts / shirt hem / scarf (secondary
+motion), held props (apple/cup/ball). Every joint is an Empty you can keyframe:
+root, torso, head, arm/fore/hand, finger_* (3 per hand), leg/shin,
+hair_0..2, hem, scarf, brow_l/r, mouth."""
+import bpy, math, os
 def empty(name,loc,parent=None):
     o=bpy.data.objects.new(name,None); o.location=loc; bpy.context.collection.objects.link(o)
     if parent:o.parent=parent
@@ -8,41 +11,117 @@ def empty(name,loc,parent=None):
 def box(name,loc,scale,material,parent=None,bevel=.03):
     bpy.ops.mesh.primitive_cube_add(location=loc); o=bpy.context.object; o.name=name; o.scale=scale
     if bevel:
-        m=o.modifiers.new('bev','BEVEL'); m.width=bevel; m.segments=3
+        m=o.modifiers.new('bev','BEVEL'); m.width=bevel; m.segments=2  # v4: fewer segs = faster
     o.data.materials.append(material)
     if parent:o.parent=parent
     return o
 def sphere(name,loc,scale,material,parent=None):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=16,location=loc)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=12,location=loc)  # v4 faster
     o=bpy.context.object; o.name=name; o.scale=scale; bpy.ops.object.shade_smooth()
     o.data.materials.append(material)
     if parent:o.parent=parent
     return o
+EXPRESSIONS=('smile','happy','surprise','sleep')
 def build_character(name,P,shadow=False,loc=(0,0,0)):
     skin=P['shadow'] if shadow else P['skin']; shirt=P['shadow'] if shadow else P['shirt']
     pants=P['shadow'] if shadow else P['pants']; hair=P['shadow'] if shadow else P['hair']
     root=empty(name+'_root',loc)
-    torso=empty(name+'_torso',(0,0,1.05),root)
-    box(name+'_body',(0,0,0.25),(.34,.22,.42),shirt,torso,.08)
-    head=empty(name+'_head',(0,0,0.85),torso)
-    box(name+'_skull',(0,0,0.28),(.34,.32,.34),skin,head,.12)
-    box(name+'_hair',(0,0.03,0.58),(.36,.34,.14),hair,head,.06)
+    torso=empty(name+'_torso',(0,0,1.02),root)
+    # v4 proportions: tapered torso (chest+waist), hips, neck, shoulders
+    box(name+'_chest',(0,0,0.34),(.35,.23,.30),shirt,torso,.09)
+    box(name+'_waist',(0,0,0.02),(.30,.20,.16),shirt,torso,.07)
+    box(name+'_hips',(0,0,-0.12),(.31,.21,.10),pants,torso,.06)
+    box(name+'_belt',(0,0,-0.03),(.315,.215,.035),P['shadow'] if shadow else P['yellow'],torso,.02)
+    sphere(name+'_neck',(0,0,0.66),(.11,.11,.12),skin,torso)
+    hem=empty(name+'_hem',(0,0.10,-0.10),torso)  # shirt hem flap, secondary motion
+    box(name+'_hemmesh',(0,0.06,-0.10),(.30,.05,.13),shirt,hem,.03)
+    scarf=empty(name+'_scarf',(0,0.16,0.62),torso)  # scarf tail, secondary motion
+    if not shadow:
+        box(name+'_scarfmesh',(0,0.05,-0.22),(.10,.04,.26),P['red'],scarf,.03)
+        box(name+'_scarfband',(0,-0.02,0.02),(.20,.20,.07),P['red'],torso,.05)
+    head=empty(name+'_head',(0,0,0.78),torso)
+    box(name+'_skull',(0,0,0.30),(.35,.33,.35),skin,head,.13)
+    box(name+'_jaw',(0,-0.03,0.02),(.28,.27,.10),skin,head,.06)
+    sphere(name+'_nose',(0,-0.35,0.28),(.055,.05,.055),skin,head)
+    for sx in (-1,1):
+        sphere(name+'_ear',(sx*0.36,0,0.30),(.06,.08,.10),skin,head)
+        if not shadow:
+            sphere(name+'_cheek',(sx*0.24,-0.30,0.16),(.09,.04,.07),P['pink'],head)
+    box(name+'_haircap',(0,0.04,0.62),(.37,.35,.15),hair,head,.07)
+    box(name+'_fringe',(0,-0.26,0.58),(.34,.10,.12),hair,head,.05)
+    joints={'root':root,'torso':torso,'head':head,'hem':hem,'scarf':scarf}
+    for i,dx in enumerate((-0.2,0.0,0.2)):  # hair tufts, secondary motion
+        tuft=empty(f'{name}_hair_{i}',(dx,0.05,0.72),head)
+        box(f'{name}_tuftmesh_{i}',(0,0.03,0.10),(.09,.09,.13),hair,tuft,.04)
+        joints[f'hair_{i}']=tuft
+    # brows + lip-sync mouth (dark ellipse, scale = openness)
+    for side,sx in (('l',-1),('r',1)):
+        brow=empty(f'{name}_brow_{side}',(sx*0.16,-0.335,0.47),head)
+        if not shadow:
+            box(f'{name}_browmesh_{side}',(0,0,0),(.10,.02,.025),hair,brow,.01)
+        joints[f'brow_{side}']=brow
+    mouth=empty(name+'_mouth',(0,-0.365,0.10),head)
     if not shadow:
         from .materials import mat
-        face=mat(name+'_face',(1,1,1),.6,tex='face_smile.png')
-        bpy.ops.mesh.primitive_plane_add(location=(0,-0.325,0.28),rotation=(math.radians(90),0,math.radians(180)))
-        f=bpy.context.object; f.name=name+'_faceplane'; f.scale=(.3,.3,1); f.data.materials.append(face); f.parent=head
-    joints={'root':root,'torso':torso,'head':head}
+        sphere(name+'_mouthmesh',(0,0,0),(.10,.035,.06),mat(name+'_mouthmat',(0.35,0.08,0.10),.5,bump=0),mouth)
+    mouth.scale=(0.001,0.001,0.001)
+    joints['mouth']=mouth
+    # expression face planes (switch by scale keyframes in movements.py)
+    faces={}
+    if not shadow:
+        from .materials import mat
+        for expr in EXPRESSIONS:
+            face=mat(f'{name}_face_{expr}',(1,1,1),.6,tex=f'face_{expr}.png',bump=0)
+            bpy.ops.mesh.primitive_plane_add(location=(0,-0.335,0.30),
+                rotation=(math.radians(90),0,math.radians(180)))
+            f=bpy.context.object; f.name=f'{name}_face_{expr}'
+            s=0.31 if expr=='smile' else 0.001
+            f.scale=(s,s,1); f.data.materials.append(face); f.parent=head
+            faces[expr]=f
+    else:  # shadow: glowing eyes, expression via eye scale
+        for sx in (-1,1):
+            e=sphere(name+'_eye',(sx*0.15,-0.33,0.38),(.055,.03,.085),P['yellow'],head)
+            faces.setdefault('eyes',[]).append(e)
+    joints['_faces']=faces
     for side,sx in (('l',-1),('r',1)):
-        sh=empty(f'{name}_arm_{side}',(sx*0.42,0,0.55),torso)
-        box(f'{name}_upperarm_{side}',(sx*0.05,0,-0.22),(.11,.11,.26),shirt,sh,.05)
-        el=empty(f'{name}_fore_{side}',(sx*0.08,0,-0.45),sh)
-        box(f'{name}_forearm_{side}',(0,0,-0.18),(.10,.10,.22),skin,el,.05)
-        sphere(f'{name}_hand_{side}',(0,0,-0.42),(.11,.11,.11),skin,el)
-        hip=empty(f'{name}_leg_{side}',(sx*0.18,0,1.0),root)
-        box(f'{name}_thigh_{side}',(0,0,-0.24),(.14,.14,.28),pants,hip,.05)
-        knee=empty(f'{name}_shin_{side}',(0,0,-0.5),hip)
-        box(f'{name}_shinmesh_{side}',(0,0,-0.2),(.12,.12,.24),pants,knee,.05)
-        box(f'{name}_shoe_{side}',(0,-0.06,-0.45),(.13,.2,.08),P['shadow'] if shadow else P['shoe'],knee,.04)
+        sphere(f'{name}_shoulder_{side}',(sx*0.40,0,0.52),(.13,.13,.13),shirt,torso)
+        sh=empty(f'{name}_arm_{side}',(sx*0.42,0,0.52),torso)
+        box(f'{name}_upperarm_{side}',(sx*0.04,0,-0.20),(.11,.11,.24),shirt,sh,.05)
+        el=empty(f'{name}_fore_{side}',(sx*0.07,0,-0.42),sh)
+        sphere(f'{name}_elbow_{side}',(0,0,0),(.10,.10,.10),skin,el)
+        box(f'{name}_forearm_{side}',(0,0,-0.17),(.095,.095,.21),skin,el,.05)
+        hand=empty(f'{name}_hand_{side}',(0,0,-0.38),el)
+        sphere(f'{name}_palm_{side}',(0,0,-0.03),(.105,.07,.11),skin,hand)
+        for fi,fx in enumerate((-0.07,0.0,0.07)):  # 3 fingers per hand
+            fg=empty(f'{name}_finger_{side}{fi}',(fx,-0.01,-0.12),hand)
+            box(f'{name}_fingermesh_{side}{fi}',(0,0,-0.055),(.032,.032,.065),skin,fg,.015)
+            joints[f'finger_{side}{fi}']=fg
+        thumb=empty(f'{name}_finger_{side}3',(-sx*0.10,-0.03,-0.05),hand)
+        box(f'{name}_thumbmesh_{side}',(0,0,-0.045),(.035,.035,.055),skin,thumb,.015)
+        joints[f'finger_{side}3']=thumb
+        joints[f'hand_{side}']=hand
+        hip=empty(f'{name}_leg_{side}',(sx*0.18,0,0.95),root)
+        box(f'{name}_thigh_{side}',(0,0,-0.23),(.14,.14,.27),pants,hip,.05)
+        knee=empty(f'{name}_shin_{side}',(0,0,-0.48),hip)
+        sphere(f'{name}_knee_{side}',(0,0,0),(.11,.11,.11),pants,knee)
+        box(f'{name}_shinmesh_{side}',(0,0,-0.19),(.115,.115,.23),pants,knee,.05)
+        box(f'{name}_shoe_{side}',(0,-0.07,-0.43),(.13,.21,.08),P['shadow'] if shadow else P['shoe'],knee,.04)
+        box(f'{name}_sole_{side}',(0,-0.07,-0.50),(.135,.22,.025),P['white'] if not shadow else P['shadow'],knee,.01)
         joints[f'arm_{side}']=sh; joints[f'fore_{side}']=el; joints[f'leg_{side}']=hip; joints[f'shin_{side}']=knee
+    # held props on right hand (scale 0 = hidden, movements show them)
+    props={}
+    hand_r=joints['hand_r']
+    apple=sphere(name+'_prop_apple',(0,-0.05,-0.16),(.11,.11,.11),P['red'],hand_r)
+    cup=empty(name+'_prop_cup',(0,-0.05,-0.14),hand_r)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16,radius=.09,depth=.18,location=(0,0,0))
+    cm=bpy.context.object; cm.name=name+'_cupmesh'; cm.data.materials.append(P['teal']); cm.parent=cup
+    ball=sphere(name+'_prop_ball',(0,-0.05,-0.18),(.14,.14,.14),P['yellow'],hand_r)
+    for k,o in (('apple',apple),('cup',cup),('ball',ball)):
+        o.scale=(0.001,0.001,0.001); props[k]=o
+    # world ball for throw arcs
+    tb=sphere(name+'_throw_ball',(0,0,-5),(.14,.14,.14),P['yellow'])
+    tb.scale=(0.001,0.001,0.001); props['throw_ball']=tb
+    joints['_props']=props
+    joints['_shadow']=shadow
+    joints['_name']=name
     return joints

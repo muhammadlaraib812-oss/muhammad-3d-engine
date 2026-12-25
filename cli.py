@@ -16,7 +16,7 @@ import argparse, os, subprocess, sys, glob, json
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 BLENDER = os.path.expanduser('~/workspace/tools/blender/blender-softwaregl')
-RES = {'draft': (270, 480), 'balanced': (360, 640), 'movie': (450, 800), 'ultra': (540, 960)}
+RES = {'fast': (320, 568), 'draft': (270, 480), 'balanced': (360, 640), 'movie': (450, 800), 'ultra': (540, 960)}
 GRADES = {'movie': 'eq=contrast=1.07:saturation=1.14:brightness=0.01',
           'warm': 'eq=contrast=1.05:saturation=1.10,colorbalance=rs=0.06:bs=-0.06',
           'vivid': 'eq=contrast=1.09:saturation=1.28',
@@ -47,9 +47,21 @@ def cmd_render(a):
     for f in glob.glob(frames + '/*.png'):
         os.remove(f)
     env = dict(os.environ, LD_LIBRARY_PATH=os.path.expanduser('~/workspace/tools/libs/usr/lib/x86_64-linux-gnu'))
-    subprocess.run(['xvfb-run', '-a', BLENDER, '-b', '--python', os.path.join(ROOT, 'engine', 'main.py'), '--',
-                    os.path.abspath(a.timeline), frames, str(width), str(height), str(a.fps),
-                    a.quality, a.lighting], check=True, env=env)
+    if a.quality in ('fast', 'draft'):
+        env['ENGINE_FAST'] = '1'  # skip procedural noise nodes = much faster software-GL
+    tl = json.load(open(a.timeline)); total = int(tl.get('duration', 6) * a.fps)
+    base = ['xvfb-run', '-a', BLENDER, '-b', '--python', os.path.join(ROOT, 'engine', 'main.py'), '--',
+            os.path.abspath(a.timeline), frames, str(width), str(height), str(a.fps),
+            a.quality, a.lighting]
+    jobs = max(1, a.jobs)
+    if jobs > 1 and total >= jobs * 4:  # v4 parallel frame chunks
+        bounds = [(1 + i * total // jobs, (i + 1) * total // jobs) for i in range(jobs)]
+        procs = [subprocess.Popen(base + [str(s), str(e)], env=env) for s, e in bounds]
+        for pr in procs:
+            if pr.wait() != 0:
+                raise SystemExit('render chunk failed')
+    else:
+        subprocess.run(base, check=True, env=env)
     out = os.path.join(ROOT, a.out) if not os.path.isabs(a.out) else a.out
     os.makedirs(os.path.dirname(out), exist_ok=True)
     w, h = a.upscale.split('x')
@@ -62,9 +74,19 @@ def cmd_render(a):
         vf.append(f'unsharp=5:5:{a.sharpen}:5:5:0.0')
     if GRADES[a.grade]:
         vf.append(GRADES[a.grade])
-    subprocess.run(['ffmpeg', '-y', '-framerate', str(a.fps), '-i', os.path.join(frames, 'f_%04d.png'),
-                    '-vf', ','.join(vf), '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
-                    '-crf', str(a.crf), '-preset', 'medium', out], check=True)
+    # v4 sound sync: synth cue WAV from timeline events and mux it in
+    from engine.sound import collect_events, render_wav
+    events = collect_events(tl)
+    wav = os.path.join(frames, 'sound.wav')
+    audio_args = []
+    if events and not a.no_sound:
+        render_wav(events, tl.get('duration', 6), wav)
+        audio_args = ['-i', wav, '-c:a', 'aac', '-shortest']
+        with open(os.path.splitext(out)[0] + '-sound-events.json', 'w') as fh:
+            json.dump(events, fh, indent=1)
+    subprocess.run(['ffmpeg', '-y', '-framerate', str(a.fps), '-i', os.path.join(frames, 'f_%04d.png')]
+                   + audio_args + ['-vf', ','.join(vf), '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
+                    '-crf', str(a.crf), '-preset', 'veryfast', out], check=True)
     # movement QA: planned counts vs Blender actual keys + contact sheet
     stem = os.path.splitext(out)[0]
     qa_args = argparse.Namespace(timeline=a.timeline, fps=a.fps, out=stem + '-movement-qa', with_blender=True)
@@ -87,6 +109,8 @@ def main():
     r.add_argument('--sharpen', type=float, default=0.8)
     r.add_argument('--crf', type=int, default=18)
     r.add_argument('--no-denoise', action='store_true')
+    r.add_argument('--jobs', type=int, default=2, help='parallel render chunks (v4)')
+    r.add_argument('--no-sound', action='store_true')
     q = sub.add_parser('qa'); q.add_argument('timeline')
     q.add_argument('--fps', type=int, default=12); q.add_argument('--out')
     q.add_argument('--with-blender', action='store_true')

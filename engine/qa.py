@@ -8,12 +8,18 @@ cli.py merges both into one report so planned vs actual can be compared.
 """
 import json, os
 JOINTS = ['root', 'torso', 'head', 'arm_l', 'arm_r', 'fore_l', 'fore_r',
-          'leg_l', 'leg_r', 'shin_l', 'shin_r']
-ACTIONS = {'idle', 'walk', 'run', 'wave', 'point', 'dodge', 'hug', 'jump', 'sit', 'stand'}
-# per sampled frame: root gets location+rotation (2 inserts), other 10 joints
-# get rotation (1 insert each) = 12 inserts, each insert = 3 channels = 36 keys
-INSERTS_PER_FRAME = 12
-CHANNEL_KEYS_PER_FRAME = 36
+          'hand_l', 'hand_r', 'leg_l', 'leg_r', 'shin_l', 'shin_r',
+          'finger_l0', 'finger_l1', 'finger_l2', 'finger_l3',
+          'finger_r0', 'finger_r1', 'finger_r2', 'finger_r3',
+          'hair_0', 'hair_1', 'hair_2', 'hem', 'scarf',
+          'brow_l', 'brow_r', 'mouth']
+ACTIONS = {'idle', 'walk', 'run', 'wave', 'point', 'dodge', 'hug', 'jump', 'sit', 'stand',
+           'eat', 'drink', 'pickup', 'throw', 'dance', 'sleep', 'surprised', 'talk'}
+# v4 per sampled frame: root location+rotation (2 inserts), other 28 joints
+# 1 insert each (mouth = scale) = 30 inserts x 3 channels = 90 channel keys.
+# Expression/prop/particle/camera keys are extra in Blender actuals.
+INSERTS_PER_FRAME = 30
+CHANNEL_KEYS_PER_FRAME = 90
 
 def analyze(tl, fps=12):
     chars = {c['name'] for c in tl.get('characters', [])}
@@ -84,7 +90,7 @@ def to_markdown(rep, blender=None):
         L += ['', '## Verified in Blender (actual f-curve keys)', '',
               f"Objects with animation: {blender.get('objects')} · f-curves: {blender.get('fcurves')} · "
               f"**actual keyframe points: {blender.get('keyframe_points')}** "
-              f"(planned movement channel keys: {t['channel_keys']}, plus camera keys; actual minus camera = planned means every movement landed)", '']
+              f"(planned movement channel keys: {t['channel_keys']}, plus camera/expression/prop/particle keys; actual >= planned means every movement landed)", '']
         if blender.get('per_object'):
             L += ['| object | f-curves | key points |', '|---|---|---|']
             L += [f"| {o} | {v['fcurves']} | {v['keyframe_points']} |"

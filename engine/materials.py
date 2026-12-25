@@ -30,7 +30,7 @@ def mat(name, rgb, rough=.6, alpha=1.0, emit=0.0, tex=None,
     if emit:
         b.inputs['Emission Color'].default_value = (*srgb(rgb), 1)
         b.inputs['Emission Strength'].default_value = emit
-    if bump > 0:  # procedural micro-detail: noise -> bump + roughness variation
+    if bump > 0 and not os.environ.get('ENGINE_FAST'):  # v4 fast: skip noise nodes: noise -> bump + roughness variation
         tc = nt.nodes.new('ShaderNodeTexCoord')
         noise = nt.nodes.new('ShaderNodeTexNoise')
         noise.inputs['Scale'].default_value = detail_scale

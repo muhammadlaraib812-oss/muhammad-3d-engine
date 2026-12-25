@@ -73,3 +73,31 @@ git push -u origin master
   still soft vs native 1080p. Ultra/movie presets are minutes per frame.
 - Blocky stylized characters (WeirdVale look), not photoreal humans. True photoreal needs GPU/AI video.
 - Procedural sets; add props in `scene.py` as plain boxes/cylinders/spheres.
+
+## v4 — stronger / powerful / excellent
+- **Facial expressions**: smile/happy/surprise/sleep face planes auto-switch per
+  action, or `"expression":"happy"` in step params. Shadow eyes scale instead.
+- **Lip sync basics**: `"talk":"hello bro"` (or action `talk`) drives mouth
+  openness from vowels + brow raises; eat/drink/surprised animate mouth too.
+- **Hand/finger poses**: 3 fingers + thumb per hand, poses
+  `open|fist|point|grip|spread` via `"hand_pose"` (auto per action), spread wiggle.
+- **Secondary motion**: hair tufts, shirt hem, scarf tail lag behind body
+  (energy scales with dance/run/jump vs sleep).
+- **Particles**: hearts/sparkles/dust/zzz, auto for dance/hug/surprised/sleep
+  or `"particles":"hearts","particle_count":14`. Deterministic keyframed meshes.
+- **Depth of field**: timeline `"dof":{"focus":"milo","fstop":2.4}`.
+- **Better proportions/detail**: tapered torso, hips/belt, neck, shoulders,
+  elbows/knees, ears, nose, cheeks, jaw, fringe, shoe soles, red scarf.
+- **New movements**: `eat drink pickup throw dance sleep surprised talk`
+  (held apple/cup/ball props, throw ball arc to `"throw_to":[x,y,z]`,
+  dance spin `"spin_deg"`, sleep lies back with Zzz).
+- **Sound sync hooks**: steps auto-emit cues (munch/sip/whoosh/beat/snore/pop/
+  sparkle/blip/step...), explicit `"sound":[{"time":1.2,"cue":"pop"}]`;
+  CLI synths a WAV and muxes AAC into the MP4 + writes `<out>-sound-events.json`.
+  `--no-sound` to skip.
+- **Faster render**: `--quality fast` (320x568/2 samples, noise shaders off,
+  512 shadow maps), persistent data, parallel frame chunks `--jobs 2`,
+  ffmpeg veryfast. QA now counts 29 joints = 30 inserts/90 channel keys
+  per sampled frame.
+- Sample: `examples/test_v4.json` (eat→drink→pickup→throw→dance→surprised→talk,
+  shadow wave→dance→hug→point→sleep, DOF + particles + sound).

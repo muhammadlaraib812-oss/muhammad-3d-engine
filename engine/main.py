@@ -7,13 +7,15 @@ from engine.materials import palette, lighting
 from engine.character import build_character
 from engine.scene import build_scene, camera, cam_key
 from engine import movements
+from engine.sound import collect_events
 argv = sys.argv[sys.argv.index('--') + 1:]
 tl = json.load(open(argv[0])); outdir = argv[1]; W, H, FPS = int(argv[2]), int(argv[3]), int(argv[4])
 QUALITY = argv[5] if len(argv) > 5 else 'balanced'
 LIGHT = argv[6] if len(argv) > 6 and argv[6] != 'auto' else tl.get('lighting', tl.get('scene', 'kitchen'))
 # CPU software-GL reality: measured ~3min/frame at 540x960/32 samples, ~1min at
 # 360x640/16. Presets tuned so a 6s clip renders in minutes, not hours.
-Q = {'draft':    dict(samples=4,  gtao=False, shadow_rays=1, shadow_steps=4, blur=False, denoise=False),
+Q = {'fast':     dict(samples=2,  gtao=False, shadow_rays=1, shadow_steps=3, blur=False, denoise=False),
+     'draft':    dict(samples=4,  gtao=False, shadow_rays=1, shadow_steps=4, blur=False, denoise=False),
      'balanced': dict(samples=8,  gtao=False, shadow_rays=2, shadow_steps=6, blur=False, denoise=False),
      'movie':    dict(samples=16, gtao=True,  shadow_rays=2, shadow_steps=8, blur=False, denoise=True),
      'ultra':    dict(samples=32, gtao=True,  shadow_rays=4, shadow_steps=8, blur=True,  denoise=True)}
@@ -22,6 +24,7 @@ os.makedirs(outdir, exist_ok=True)
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete()
 sc = bpy.context.scene; sc.render.fps = FPS
 dur = tl.get('duration', 6); sc.frame_start = 1; sc.frame_end = int(dur * FPS)
+CHUNK = (int(argv[7]), int(argv[8])) if len(argv) > 8 else None
 sc.render.engine = 'BLENDER_EEVEE_NEXT'
 sc.eevee.taa_render_samples = q['samples']
 sc.eevee.use_shadows = True
@@ -35,6 +38,15 @@ sc.render.use_motion_blur = q['blur']
 if q['blur']:
     sc.render.motion_blur_shutter = 0.4
 sc.render.resolution_x, sc.render.resolution_y = W, H; sc.render.resolution_percentage = 100
+# v4 faster render: persistent data, simplify, smaller shadow maps on fast/draft
+sc.render.use_persistent_data = True
+try:
+    sc.render.simplify_subdivision = 0
+    sc.eevee.shadow_cube_size = '512' if QUALITY in ('fast','draft') else '1024'
+    sc.eevee.shadow_cascade_size = '512' if QUALITY in ('fast','draft') else '1024'
+    sc.eevee.use_taa_reprojection = True
+except Exception:
+    pass
 sc.render.film_transparent = False
 # movie color: AgX filmic roll-off, saturated look; fall back to Standard
 try:
@@ -70,10 +82,23 @@ for c in tl['characters']:
 for step in tl['steps']:
     J = chars[step['character']]
     f0 = int(step['start'] * FPS) + 1; f1 = int((step['start'] + step['duration']) * FPS)
-    movements.apply(J, step['action'], f0, f1, step.get('params', {}), FPS)
+    movements.apply(J, step['action'], f0, f1, step.get('params', {}), FPS, P=P)
 cam = camera()
 for ck in tl.get('camera', [{'time': 0, 'loc': [0, -7, 2.2], 'look': [0, 0, 1.2]}]):
     cam_key(cam, int(ck['time'] * FPS) + 1, tuple(ck['loc']), tuple(ck.get('look', [0, 0, 1.2])))
+
+# v4 depth of field: timeline {"dof":{"focus":"milo","fstop":2.8}} or {"focus_distance":6.5}
+dof = tl.get('dof', {})
+if dof:
+    cam.data.dof.use_dof = True
+    cam.data.dof.aperture_fstop = float(dof.get('fstop', 2.8))
+    if dof.get('focus') in chars:
+        cam.data.dof.focus_object = chars[dof['focus']]['torso']
+    elif dof.get('focus_distance'):
+        cam.data.dof.focus_distance = float(dof['focus_distance'])
+    print('ENGINE_DOF_ON', cam.data.dof.aperture_fstop)
+with open(os.path.join(outdir, 'sound-events.json'), 'w') as f:
+    json.dump(collect_events(tl), f, indent=1)
 
 def fcurves_of(action):
     if hasattr(action, 'fcurves') and len(action.fcurves):
@@ -102,5 +127,7 @@ qa = dict(quality=QUALITY, lighting=used_light, resolution=[W, H], fps=FPS,
 with open(os.path.join(outdir, 'movement-qa-blender.json'), 'w') as f:
     json.dump(qa, f, indent=1)
 print('ENGINE_QA_KEYS', tot_keys, 'curves', tot_curves, 'objects', len(per_object))
+if CHUNK:
+    sc.frame_start, sc.frame_end = CHUNK
 bpy.ops.render.render(animation=True)
 print('ENGINE_RENDER_DONE', sc.frame_end)

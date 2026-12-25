@@ -16,9 +16,9 @@ def build_scene(preset,P):
         for x in (-3,0.5,3.5):
             cyl('trunk',(x,2.6,0.7),.12,1.4,P['wood']); sphere('tree',(x,2.6,1.9),(.7,.7,.8),P['green'])
     else: # kitchen
-        box('floor',(0,1,-0.05),(5,5,.05),P['wood'],bevel=0)
-        box('backwall',(0,3,2.2),(5,.1,2.2),P['cream'],bevel=0)
-        box('sidewall',(-3.4,1,2.2),(.1,3,2.2),P['teal'],bevel=0)
+        box('floor',(0,1,-0.05),(7,7,.05),P['wood'],bevel=0)
+        box('backwall',(0,3,3.0),(7,.1,3.2),P['cream'],bevel=0)
+        box('sidewall',(-3.4,1,3.0),(.1,4,3.2),P['teal'],bevel=0)
         box('window',(1.6,2.88,2.6),(1.1,.06,1.0),P['yellow'],bevel=.03)
         box('counter',(-1.8,2.4,0.55),(1.6,.6,.55),P['teal'],bevel=.04)
         box('table',(0.6,0.6,0.75),(1.1,.7,.06),P['wood'],bevel=.03)
